@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use AIRLOCK in research or casework documentation, please cite it as below."
+title: "AIRLOCK: Air-gapped, Isolated, Read-only, Locked-down, Offline Case Kit"
+abstract: >-
+  A bootable forensic USB workstation built as code from Ubuntu 24.04 LTS: a locked-down,
+  offline desktop whose every control has an automated test, a guided read-only analysis with
+  signed findings, and local AI triage that is labelled and never presented as evidence.
+type: software
+authors:
+  - name: "The AIRLOCK contributors"
+repository-code: "https://github.com/VonTerraProject501c3/airlock_forensics"
+license: Apache-2.0
+version: "0.1.0-dev"
+keywords:
+  - digital forensics
+  - incident response
+  - air-gapped
+  - offline AI
+  - software read-only policy

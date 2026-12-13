@@ -1,0 +1,32 @@
+{
+  "image": {
+    "max_frames": 64
+  },
+  "label_template": "a photo of {label}.",
+  "labels": {
+    "blood": 0.001,
+    "gore": 0.001,
+    "injury": 0.001,
+    "nudity": 0.001,
+    "sexual activity": 0.001,
+    "violence": 0.001,
+    "weapon": 0.001
+  },
+  "note": "Scores at or above a threshold flag the file. Lower is more cautious. Label scores are a sigmoid per label; these thresholds are provisional and unvalidated until task 4B.16. See docs/workflows/media-screening.md.",
+  "nudenet_classes": [
+    "ANUS_EXPOSED",
+    "BUTTOCKS_EXPOSED",
+    "FEMALE_BREAST_EXPOSED",
+    "FEMALE_GENITALIA_EXPOSED",
+    "MALE_GENITALIA_EXPOSED"
+  ],
+  "nudity": 0.3,
+  "schema": 2,
+  "scoring": "sigmoid",
+  "validated": false,
+  "video": {
+    "frame_interval_s": 2,
+    "max_frames": 900,
+    "scene_threshold": 0.4
+  }
+}

@@ -1,0 +1,257 @@
+#!/usr/bin/env bash
+# airlock-firstboot (task 1.10): runs once, on the first boot of a freshly flashed drive.
+#
+#  1. Machine ID: the image ships with an empty /etc/machine-id, so every drive gets its
+#     own. systemd makes one at boot; this commits it if it is still only in memory.
+#  2. Drive size: moves the backup GPT to the real end of the drive. On a drive with room
+#     (decision log 2026-11-25), root (AIRLOCK_ROOT) grows to half the free space, at least
+#     64 GiB and at most 256 GiB, and OUTPUT is made again, empty, straight after it, filling
+#     the rest (up to ARCHIVE when there is one). It keeps partition number 4, its name and
+#     label; fstab gets the new filesystem UUID. Skipped, and root fills the drive as before,
+#     when the new OUTPUT would be under 16 GiB or under twice the old one, or when the old
+#     OUTPUT holds anything. Then root's ext4 filesystem grows online. If the kernel cannot
+#     take the moved OUTPUT (something holds the old one open), this fails without marking
+#     itself done and finishes on the next boot.
+#  3. Marks itself done and disables its unit.
+# There are no SSH host keys to make: the image has no SSH server.
+#
+# Usage: airlock-firstboot [--root-source DEV] [--no-disable] [--skip-machine-id] [--skip-grow]
+# Environment (tests): AIRLOCK_SYSROOT (prefix for /etc/machine-id and /etc/fstab),
+#   AIRLOCK_STATE_DIR, AIRLOCK_OUTPUT_DIR (OUTPUT mount point), and the sizes in MiB:
+#   AIRLOCK_ROOT_MIN_MIB, AIRLOCK_ROOT_MAX_MIB, AIRLOCK_OUTPUT_MIN_MIB, AIRLOCK_ROOT_SHARE_PERCENT,
+#   and AIRLOCK_REREAD_TRIES (tries, a second apart, to make the kernel take the moved OUTPUT).
+# Exit status: 0 done; 1 failed (one line says what and what to do next).
+# Tests: tests/functional/test_build_firstboot.sh, tests/goss/base.yaml (firstboot).
+set -euo pipefail
+
+sysroot="${AIRLOCK_SYSROOT:-}"
+state_dir="${AIRLOCK_STATE_DIR:-/var/lib/airlock}"
+output_dir="${AIRLOCK_OUTPUT_DIR:-/srv/airlock/output}"
+root_min_mib="${AIRLOCK_ROOT_MIN_MIB:-65536}"
+root_max_mib="${AIRLOCK_ROOT_MAX_MIB:-262144}"
+output_min_mib="${AIRLOCK_OUTPUT_MIN_MIB:-16384}"
+root_share="${AIRLOCK_ROOT_SHARE_PERCENT:-50}"
+reread_tries="${AIRLOCK_REREAD_TRIES:-30}"
+move_marker="$state_dir/firstboot-output-move"
+root_source=""
+disable=1
+do_machine_id=1
+do_grow=1
+
+log() { printf 'airlock-firstboot: %s\n' "$*"; }
+die() {
+  printf 'airlock-firstboot: %s\n' "$*" >&2
+  exit 1
+}
+
+while (($#)); do
+  case "$1" in
+    --root-source) root_source="${2:?--root-source needs a device}"; shift 2 ;;
+    --no-disable) disable=0; shift ;;
+    --skip-machine-id) do_machine_id=0; shift ;;
+    --skip-grow) do_grow=0; shift ;;
+    -h | --help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) die "unknown option '$1'. Run with --help." ;;
+  esac
+done
+
+machine_id() {
+  local f="$sysroot/etc/machine-id"
+  if [[ -s "$f" ]] && ! mountpoint -q -- "$f" 2>/dev/null; then
+    log "machine ID already set"
+    return 0
+  fi
+  if mountpoint -q -- "$f" 2>/dev/null; then
+    # systemd made an ID at boot and bind-mounted it; write it to disk.
+    systemd-machine-id-setup --commit || die "could not commit the machine ID. Run 'systemd-machine-id-setup --commit' by hand."
+  elif [[ -n "$sysroot" ]]; then
+    systemd-machine-id-setup --root="$sysroot" || die "could not create a machine ID under $sysroot."
+  else
+    systemd-machine-id-setup || die "could not create a machine ID. Run 'systemd-machine-id-setup' by hand."
+  fi
+  log "machine ID: $(cat -- "$f")"
+}
+
+# part_info DISK N FIELD: "first", "last" (sectors) or "guid" of partition N; empty if none.
+part_info() {
+  sgdisk -i "$2" -- "$1" 2>/dev/null | awk -v f="$3" '
+    f == "first" && /^First sector:/ {print $3}
+    f == "last" && /^Last sector:/ {print $3}
+    f == "guid" && /^Partition unique GUID:/ {print $4}'
+}
+
+# part_dev DISK N: the device node of partition N (sdb4, nvme0n1p4, loop0p4).
+part_dev() {
+  local p
+  for p in /sys/class/block/"$(basename -- "$1")"/*/partition; do
+    [[ -r "$p" && "$(cat -- "$p")" == "$2" ]] && { echo "/dev/$(basename -- "$(dirname -- "$p")")"; return 0; }
+  done
+  return 1
+}
+
+# output_is_empty DEV: true when the OUTPUT filesystem holds nothing but what Windows adds.
+output_is_empty() {
+  local dev="$1" dir tmp="" names rc=0
+  [[ -n "$(blkid -o value -s TYPE -- "$dev" 2>/dev/null)" ]] || return 0
+  dir="$(findmnt -n -o TARGET --source "$dev" 2>/dev/null | head -n1)"
+  if [[ -z "$dir" ]]; then
+    tmp="$(mktemp -d)"
+    mount -o ro -- "$dev" "$tmp" || { rmdir -- "$tmp"; return 1; }
+    dir="$tmp"
+  fi
+  names="$(find "$dir" -mindepth 1 -maxdepth 1 ! -name 'System Volume Information' -printf '%f\n')"
+  [[ -z "$names" ]] || rc=1
+  if [[ -n "$tmp" ]]; then
+    umount -- "$tmp" || true
+    rmdir -- "$tmp" || true
+  fi
+  return "$rc"
+}
+
+# kernel_has_part DISK N: the kernel's partition N starts and ends where the table on DISK says.
+kernel_has_part() {
+  local dev sys first last
+  dev="$(part_dev "$1" "$2")" || return 1
+  sys="/sys/class/block/$(basename -- "$dev")"
+  first="$(part_info "$1" "$2" first)"
+  last="$(part_info "$1" "$2" last)"
+  [[ -n "$first" && -n "$last" ]] || return 1
+  # sysfs counts 512-byte sectors whatever the drive's sector size is.
+  (($(cat -- "$sys/start") * 512 == first * $(blockdev --getss "$1"))) &&
+    (($(cat -- "$sys/size") * 512 == (last - first + 1) * $(blockdev --getss "$1")))
+}
+
+# output_ready DISK: OUTPUT (partition 4) has an exFAT filesystem, fstab names it, and it is
+# mounted when fstab has a line for it. Also finishes a move that an earlier boot left half done:
+# while the move marker is there, whatever the new place holds is left over from an earlier use
+# of the drive (OUTPUT was empty before the move), so the filesystem is always made again.
+output_ready() {
+  local disk="$1" dev uuid fstab="$sysroot/etc/fstab"
+  kernel_has_part "$disk" 4 ||
+    die "the kernel does not see OUTPUT where the partition table of $disk puts it. Restart the computer; first boot finishes then."
+  dev="$(part_dev "$disk" 4)" || die "partition 4 (OUTPUT) of $disk has no device node."
+  if [[ -e "$move_marker" || -z "$(blkid -p -o value -s TYPE -- "$dev" 2>/dev/null)" ]]; then
+    wipefs -a -- "$dev" >/dev/null 2>&1 || true
+    mkfs.exfat -L OUTPUT -- "$dev" >/dev/null || die "could not make the OUTPUT filesystem on $dev. Reflash the drive."
+    udevadm settle >/dev/null 2>&1 || true
+  fi
+  uuid="$(blkid -p -o value -s UUID -- "$dev")"
+  [[ -n "$uuid" ]] || die "OUTPUT on $dev has no filesystem UUID. Reflash the drive."
+  if [[ -f "$fstab" ]] && grep -Eq "^UUID=[^ ]+ $output_dir " "$fstab"; then
+    sed -i -E "s|^UUID=[^ ]+ $output_dir |UUID=$uuid $output_dir |" -- "$fstab"
+    if [[ -z "$sysroot" ]]; then
+      systemctl daemon-reload || true
+      findmnt -n --mountpoint "$output_dir" >/dev/null 2>&1 || mount -- "$output_dir" ||
+        die "OUTPUT was made but could not be mounted at $output_dir. Restart the computer."
+    fi
+  fi
+  rm -f -- "$move_marker"
+  log "OUTPUT: $((($(blockdev --getsize64 "$dev")) / 1048576)) MiB on $dev (UUID $uuid)"
+}
+
+# size_output DISK: on a drive with room, root gets its share and OUTPUT moves after it.
+# Returns 1 (and changes nothing) when root should just fill the drive.
+size_output() {
+  local disk="$1" ss mib r_first r_last o_first o_last limit a_first space want out old dev guid
+  r_first="$(part_info "$disk" 5 first)"
+  r_last="$(part_info "$disk" 5 last)"
+  o_first="$(part_info "$disk" 4 first)"
+  o_last="$(part_info "$disk" 4 last)"
+  [[ -n "$r_first" && -n "$o_first" ]] || return 1
+  if ((o_first > r_first)); then
+    log "OUTPUT already follows the root partition"
+    output_ready "$disk"
+    return 0
+  fi
+  ss="$(blockdev --getss "$disk")"
+  mib=$((1048576 / ss))
+  limit="$(sgdisk -p -- "$disk" | awk '/last usable sector is/ {print $NF}')"
+  a_first="$(part_info "$disk" 6 first)"
+  [[ -n "$a_first" ]] && limit=$((a_first - 1))
+  space=$(((limit - r_first + 1) / mib)) # MiB root and OUTPUT can share
+  want=$((space * root_share / 100))
+  ((want < root_min_mib)) && want=$root_min_mib
+  ((want > root_max_mib)) && want=$root_max_mib
+  (((r_last - r_first + 1) / mib > want)) && want=$(((r_last - r_first + 1) / mib))
+  out=$((space - want))
+  old=$(((o_last - o_first + 1) / mib))
+  if ((out < output_min_mib || out < 2 * old)); then
+    log "drive too small to move OUTPUT (it would get $out MiB); root fills the drive"
+    return 1
+  fi
+  dev="$(part_dev "$disk" 4)" || return 1
+  if ! output_is_empty "$dev"; then
+    log "OUTPUT already holds files; it is kept as it is and root fills the drive"
+    return 1
+  fi
+  if findmnt -n --source "$dev" >/dev/null 2>&1; then
+    umount -- "$dev" || { log "could not unmount OUTPUT; root fills the drive"; return 1; }
+  fi
+  guid="$(part_info "$disk" 5 guid)"
+  mkdir -p -- "$state_dir"
+  : >"$move_marker"
+  # One table write: root keeps its start, GUID, type and name; OUTPUT keeps its number.
+  sgdisk -d 5 -n "5:$r_first:$((r_first + want * mib - 1))" -t 5:8300 -c 5:AIRLOCK_ROOT -u "5:$guid" \
+    -d 4 -n "4:$((r_first + want * mib)):$limit" -t 4:0700 -c 4:OUTPUT -- "$disk" >/dev/null ||
+    die "sgdisk could not resize root and move OUTPUT on $disk. Reflash the drive."
+  log "root partition: $want MiB; OUTPUT moved after it"
+  # Writing the table makes udev read every partition again, and the kernel will not drop a
+  # partition that anything holds open: on a slow drive the first try lost that race, the old
+  # OUTPUT stayed in use and fstab named a filesystem that was gone after a restart (1 TB
+  # drive, 2026-11-25). So wait for udev, try again, and check what the kernel has.
+  for _ in $(seq 1 "$reread_tries"); do
+    udevadm settle >/dev/null 2>&1 || true
+    partx -u --nr 5 -- "$disk" >/dev/null 2>&1 || true
+    partx -d --nr 4 -- "$disk" >/dev/null 2>&1 || true
+    partx -a --nr 4 -- "$disk" >/dev/null 2>&1 || true
+    udevadm settle >/dev/null 2>&1 || true
+    kernel_has_part "$disk" 4 && break
+    sleep 1
+  done
+  output_ready "$disk"
+}
+
+grow_root() {
+  local src disk part_name part_num rc
+  src="${root_source:-$(findmnt -n -o SOURCE --target /)}"
+  [[ -b "$src" ]] || die "the root device '$src' is not a block device; cannot grow it."
+  part_name="$(basename -- "$(realpath -- "$src")")"
+  [[ -r "/sys/class/block/$part_name/partition" ]] || die "$src is not a partition; cannot grow it."
+  part_num="$(cat -- "/sys/class/block/$part_name/partition")"
+  disk="/dev/$(lsblk -n -d -o PKNAME -- "$src")"
+  [[ -b "$disk" ]] || die "could not find the disk that holds $src."
+
+  # A drive larger than the image: the backup GPT sits mid-disk. Move it to the end first.
+  sgdisk -e -- "$disk" >/dev/null 2>&1 || log "sgdisk -e reported a problem; continuing with growpart"
+  if [[ "$part_num" == 5 ]] && size_output "$disk"; then
+    :
+  else
+    rc=0
+    growpart "$disk" "$part_num" || rc=$?
+    case "$rc" in
+      0) log "grew partition $part_num of $disk" ;;
+      1) log "partition $part_num of $disk already fills the drive" ;;
+      *) die "growpart $disk $part_num failed (exit $rc). The drive still works at its old size." ;;
+    esac
+  fi
+  # The kernel may need to see the new partition size before resize2fs can use it.
+  partx -u --nr "$part_num" -- "$disk" >/dev/null 2>&1 || true
+  if findmnt -n --source "$src" >/dev/null 2>&1; then
+    resize2fs -- "$src" || die "resize2fs $src failed. The drive still works at its old size."
+  else
+    # Not mounted (tests, or a repair from another system): offline resize needs a check first.
+    e2fsck -f -p -- "$src" || die "e2fsck $src found problems. Run 'e2fsck -f $src' by hand."
+    resize2fs -- "$src" || die "resize2fs $src failed. The drive still works at its old size."
+  fi
+  log "root filesystem: $(dumpe2fs -h -- "$src" 2>/dev/null | awk -F: '/^Block count/ {c=$2} /^Block size/ {s=$2} END {printf "%d MiB", c*s/1048576}')"
+}
+
+((do_machine_id)) && machine_id
+((do_grow)) && grow_root
+
+mkdir -p -- "$state_dir"
+date -u +%Y-%m-%dT%H:%M:%SZ >"$state_dir/firstboot.done"
+if ((disable)); then
+  systemctl disable airlock-firstboot.service >/dev/null 2>&1 || log "could not disable the unit; the done-marker still stops it"
+fi
+log "done"

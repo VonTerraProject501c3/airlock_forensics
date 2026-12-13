@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK review findings
+Comment=Look through the newest run's files by category, with cleared pictures, in a window that has no network
+Exec=gnome-terminal --wait -- sudo /usr/local/bin/forensic-view --review --pause-on-error
+Icon=image-x-generic
+Terminal=false
+Categories=System;

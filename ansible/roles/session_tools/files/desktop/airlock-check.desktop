@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK check this PC
+Comment=Check this PC's graphics devices and the local AI: where the model really runs and whether it answers correctly
+Exec=gnome-terminal --wait -- sudo /usr/local/bin/airlock-check --pause-at-end
+Icon=computer
+Terminal=false
+Categories=System;

@@ -1,0 +1,32 @@
+# Control 5.1 (task 4H.2): GNOME Web and DB Browser for SQLite are never offered on the desktop
+# under their own entries. forensic-view starts them with no network and the run folder
+# read-only (task 4H.14: likewise the picture, PDF, media and text viewers, which only
+# forensic-analyze --open starts, in a sandbox); a Hidden=true override with the same desktop ID in /usr/local/share/applications
+# takes the package's entry out of the menu, out of "Open With" and out of the handlers for
+# web addresses and file types.
+# Test: tests/goss/desktop.yaml (every desktop entry the two packages ship has a hidden
+# override; no handler for http); tests/unit/test_harden_desktop.py.
+- name: Viewers | Directory for the overrides
+  ansible.builtin.file:
+    path: "{{ harden_desktop_applications_dirs[1] }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Viewers | Hidden overrides for the viewers' own desktop IDs
+  ansible.builtin.copy:
+    dest: "{{ harden_desktop_applications_dirs[1] }}/{{ item }}"
+    content: |
+      # Written by the harden_desktop role (control 5.1): started only by AIRLOCK's viewers.
+      [Desktop Entry]
+      Type=Application
+      Name=Viewer (use the AIRLOCK report, case database and ask-the-database entries)
+      Exec=/bin/false
+      NoDisplay=true
+      Hidden=true
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ harden_desktop_viewer_desktop_ids }}"
+  notify: Harden desktop | Refresh the desktop and mailcap databases

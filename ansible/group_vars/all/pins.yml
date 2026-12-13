@@ -1,0 +1,1338 @@
+# Every file downloaded at build or staging time. Format: docs/dev/contract.md section 5.
+# sha256: null means "not yet pinned": fetchers and roles refuse it (scripts/check-pins.py lists them).
+pins:
+  ubuntu_server_iso:
+    url: https://releases.ubuntu.com/24.04/ubuntu-24.04.5-live-server-amd64.iso
+    version: "24.04.5"
+    sha256: "97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8"
+    size: null
+    stage: build
+    target: null
+    profiles: [build]
+    verify: sha256
+    license: "Ubuntu archive (mixed free licences, redistributable)"
+    notes: "Checksum from https://releases.ubuntu.com/24.04/SHA256SUMS fetched 2026-11-15."
+  packer_linux_amd64:
+    url: https://releases.hashicorp.com/packer/1.11.2/packer_1.11.2_linux_amd64.zip
+    version: "1.11.2"
+    sha256: "ced13efc257d0255932d14b8ae8f38863265133739a007c430cae106afcfc45a"
+    size: 15566656
+    stage: build
+    target: null
+    profiles: [build]
+    verify: sha256
+    license: "BUSL-1.1 (build tool only, never shipped in the image)"
+    notes: >-
+      Used by scripts/build.sh when the host has no Packer 1.11.2. Hash from packer_1.11.2_SHA256SUMS
+      on releases.hashicorp.com and the downloaded zip, 2026-11-15.
+  packer_plugin_qemu_linux_amd64:
+    url: https://releases.hashicorp.com/packer-plugin-qemu/1.1.8/packer-plugin-qemu_1.1.8_linux_amd64.zip
+    version: "1.1.8"
+    sha256: "dbdec022f362c9c0c351c860deb1a52a135fdfa71e126048ba45030e12714904"
+    size: 15579873
+    stage: build
+    target: null
+    profiles: [build]
+    verify: sha256
+    license: "MPL-2.0 (build tool only, never shipped in the image)"
+    notes: >-
+      Installed by scripts/build.sh with 'packer plugins install --path', so packer init and GitHub
+      are not needed. Hash from the release SHA256SUMS and the downloaded zip, 2026-11-15.
+  goss_linux_amd64:
+    url: https://github.com/goss-org/goss/releases/download/v0.4.9/goss-linux-amd64
+    version: "0.4.9"
+    sha256: "87dd36cfa1b8b50554e6e2ca29168272e26755b19ba5438341f7c66b36decc19"
+    size: 14180504
+    stage: build
+    target: null
+    profiles: [build, image]
+    verify: sha256
+    license: "Apache-2.0 (fetched on the build host; baked into the image at /opt/airlock/bin/goss, the provisioning self-test)"
+    notes: >-
+      Downloaded and hashed 2026-11-15; the hash matches the release's goss-linux-amd64.sha256.
+      Fetched on the build host by scripts/build.sh and staged through the Packer upload; the
+      base role (tasks/image_inputs.yml) checks it against this hash again before installing
+      /opt/airlock/bin/goss. scripts/prereqs.sh fetches a host copy for the QEMU harness. Tag
+      image marks that it ships in the published image.
+  # --- CI and release tools (.github/workflows; never in the image) -------------------------
+  cosign_linux_amd64:
+    url: https://github.com/sigstore/cosign/releases/download/v2.6.5/cosign-linux-amd64
+    version: "2.6.5"
+    sha256: "c3b4f5410e608af03a5eb0aaac84a4313d8da131248e08ff1759ac70c79d1644"
+    size: 137225264
+    stage: build
+    target: null
+    profiles: [build]
+    verify: sha256
+    license: "Apache-2.0 (release signing tool, CI only; never in the image)"
+    notes: >-
+      Task 6.3: keyless signature of SHA256SUMS in .github/workflows/release.yml. Hash from the
+      downloaded file and the release's cosign_checksums.txt, 2026-11-15 (tag date 2026-08-05 from
+      the Go module proxy). cosign 3.x exists; 2.6.x is kept for the --output-signature flag.
+  syft_linux_amd64:
+    url: https://github.com/anchore/syft/releases/download/v1.57.1/syft_1.57.1_linux_amd64.tar.gz
+    version: "1.57.1"
+    sha256: "bf52519eb57f675d47c07d43213cb6dff6449f3d6d1147ff6701ed91f44eef0c"
+    size: 31432061
+    stage: build
+    target: null
+    profiles: [build]
+    verify: sha256
+    license: "Apache-2.0 (SBOM tool, CI only; never in the image)"
+    notes: >-
+      Task 6.3: SPDX SBOM of the image's root filesystem in .github/workflows/release.yml. Hash
+      from the downloaded tarball and syft_1.57.1_checksums.txt, 2026-11-15 (tag date 2026-11-09).
+  actionlint_linux_amd64:
+    url: https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+    version: "1.7.7"
+    sha256: "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757"
+    size: 2080472
+    stage: build
+    target: null
+    profiles: [build]
+    verify: sha256
+    license: "MIT (workflow linter, CI only; never in the image)"
+    notes: >-
+      Task 5.6: checks .github/workflows/*.yml in .github/workflows/lint.yml. Hash from the
+      downloaded tarball and actionlint_1.7.7_checksums.txt, 2026-11-15.
+  # --- Local AI (role tools_ai, Milestone 4B) ------------------------------------------------
+  llama_cpp_source:
+    url: https://github.com/ggml-org/llama.cpp/archive/refs/tags/b12030.tar.gz
+    version: "b12030"
+    sha256: 67a6bd8a1eb2062352f48d60c835b4c43c860d9393cb02f6c3b00c19b1949dae
+    size: 38856783
+    stage: image
+    target: null
+    profiles: [build]
+    verify: sha256
+    license: "MIT"
+    notes: >-
+      Task 4B.1. Tag b12030 (commit a91eab67d8389d979d29fdf6633b2edd0718eb4b, committed
+      2026-10-31T23:49Z) is the newest tag at least two weeks old on 2026-11-15, found with git
+      ls-remote and shallow fetches; the plan's minimum b9562 also exists (commit
+      8f83d6c271d194bde2d410145a0ce73bc42e85cd). At b12030 the tree has llama-mtmd-cli, the
+      --video argument and the CMake options in tools_ai's defaults (LLAMA_CURL is deprecated,
+      a warning only). sha256 and size computed from two downloads of this URL on 2026-11-15
+      (identical); the archive's embedded commit id (git get-tar-commit-id) is the commit above.
+      GitHub archive tarballs are generated on request and are usually byte-stable, but GitHub
+      does not guarantee it; if the hash ever changes, re-check the tree against the commit
+      above before re-pinning.
+  qwen3_vl_2b_abliterated_q4_k_m_gguf:
+    # yamllint disable-line rule:line-length
+    url: https://huggingface.co/mradermacher/Huihui-Qwen3-VL-2B-Instruct-abliterated-GGUF/resolve/a12463c6c2296bf90a8ee89498af719d82e66332/Huihui-Qwen3-VL-2B-Instruct-abliterated.Q4_K_M.gguf
+    version: "Q4_K_M"
+    sha256: "7a50cd9e9b29fadbba374c27e94b458309e5e4245dfd1800d882167eada9f81b"
+    size: 1107410784
+    stage: assets
+    target: models/Huihui-Qwen3-VL-2B-Instruct-abliterated-GGUF/Huihui-Qwen3-VL-2B-Instruct-abliterated.Q4_K_M.gguf
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (model card licence field of the GGUF repo, of huihui-ai/Huihui-Qwen3-VL-2B-Instruct-abliterated and of
+      the base Qwen3-VL repo; none has a LICENSE file); user-fetched
+    notes: >-
+      Tasks 4B.4, 4H.12, tier0 model (under 4 GB or CPU). Qwen3-VL-2B-Instruct with the refusal
+      direction removed from the language weights ("abliterated") by huihui-ai; GGUF conversion by
+      mradermacher. URL pinned to commit a12463c6c2296bf90a8ee89498af719d82e66332; SHA-256 and size
+      from the Hugging Face LFS record (api/models tree), 2026-11-25.
+  qwen3_vl_2b_abliterated_mmproj_gguf:
+    # yamllint disable-line rule:line-length
+    url: https://huggingface.co/mradermacher/Huihui-Qwen3-VL-2B-Instruct-abliterated-GGUF/resolve/a12463c6c2296bf90a8ee89498af719d82e66332/Huihui-Qwen3-VL-2B-Instruct-abliterated.mmproj-f16.gguf
+    version: "F16"
+    sha256: "3c334d6d2d95d20521465c673ad5538331cd4e058d6a80dede3036ad4fa532e4"
+    size: 819395168
+    stage: assets
+    target: models/Huihui-Qwen3-VL-2B-Instruct-abliterated-GGUF/Huihui-Qwen3-VL-2B-Instruct-abliterated.mmproj-f16.gguf
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (model card licence field of the GGUF repo, of huihui-ai/Huihui-Qwen3-VL-2B-Instruct-abliterated and of
+      the base Qwen3-VL repo; none has a LICENSE file); user-fetched
+    notes: >-
+      Tasks 4B.4, 4H.12, tier0 vision projector. Qwen3-VL-2B-Instruct with the refusal
+      direction removed from the language weights ("abliterated") by huihui-ai; GGUF conversion by
+      mradermacher. URL pinned to commit a12463c6c2296bf90a8ee89498af719d82e66332; SHA-256 and size
+      from the Hugging Face LFS record (api/models tree), 2026-11-25.
+  qwen3_vl_4b_abliterated_q4_k_m_gguf:
+    # yamllint disable-line rule:line-length
+    url: https://huggingface.co/mradermacher/Huihui-Qwen3-VL-4B-Instruct-abliterated-GGUF/resolve/abf99adf548eb2aa6f9a3d56f976968996959e7f/Huihui-Qwen3-VL-4B-Instruct-abliterated.Q4_K_M.gguf
+    version: "Q4_K_M"
+    sha256: "20d58872549c13f5476622d2385027e1b346298558822eca8aa33cb8846d5765"
+    size: 2497282496
+    stage: assets
+    target: models/Huihui-Qwen3-VL-4B-Instruct-abliterated-GGUF/Huihui-Qwen3-VL-4B-Instruct-abliterated.Q4_K_M.gguf
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (model card licence field of the GGUF repo, of huihui-ai/Huihui-Qwen3-VL-4B-Instruct-abliterated and of
+      the base Qwen3-VL repo; none has a LICENSE file); user-fetched
+    notes: >-
+      Tasks 4B.4, 4H.12, tier1 model (4 to 6 GB). Qwen3-VL-4B-Instruct with the refusal
+      direction removed from the language weights ("abliterated") by huihui-ai; GGUF conversion by
+      mradermacher. URL pinned to commit abf99adf548eb2aa6f9a3d56f976968996959e7f; SHA-256 and size
+      from the Hugging Face LFS record (api/models tree), 2026-11-25.
+  qwen3_vl_4b_abliterated_mmproj_gguf:
+    # yamllint disable-line rule:line-length
+    url: https://huggingface.co/mradermacher/Huihui-Qwen3-VL-4B-Instruct-abliterated-GGUF/resolve/abf99adf548eb2aa6f9a3d56f976968996959e7f/Huihui-Qwen3-VL-4B-Instruct-abliterated.mmproj-f16.gguf
+    version: "F16"
+    sha256: "3aedbce332390ff9c4bac496d76490d8c27e4c86b57bed9039d584853a7bfa78"
+    size: 836180576
+    stage: assets
+    target: models/Huihui-Qwen3-VL-4B-Instruct-abliterated-GGUF/Huihui-Qwen3-VL-4B-Instruct-abliterated.mmproj-f16.gguf
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (model card licence field of the GGUF repo, of huihui-ai/Huihui-Qwen3-VL-4B-Instruct-abliterated and of
+      the base Qwen3-VL repo; none has a LICENSE file); user-fetched
+    notes: >-
+      Tasks 4B.4, 4H.12, tier1 vision projector. Qwen3-VL-4B-Instruct with the refusal
+      direction removed from the language weights ("abliterated") by huihui-ai; GGUF conversion by
+      mradermacher. URL pinned to commit abf99adf548eb2aa6f9a3d56f976968996959e7f; SHA-256 and size
+      from the Hugging Face LFS record (api/models tree), 2026-11-25.
+  qwen3_vl_8b_abliterated_q4_k_m_gguf:
+    # yamllint disable-line rule:line-length
+    url: https://huggingface.co/mradermacher/Huihui-Qwen3-VL-8B-Instruct-abliterated-GGUF/resolve/03f1e8f28be1177d430866b31e0bc9a939c669d6/Huihui-Qwen3-VL-8B-Instruct-abliterated.Q4_K_M.gguf
+    version: "Q4_K_M"
+    sha256: "c9592053aab8874021ecd3f80e45cc12dd167454bebfb215a36bdf690f22dc52"
+    size: 5027785728
+    stage: assets
+    target: models/Huihui-Qwen3-VL-8B-Instruct-abliterated-GGUF/Huihui-Qwen3-VL-8B-Instruct-abliterated.Q4_K_M.gguf
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (model card licence field of the GGUF repo, of huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated and of
+      the base Qwen3-VL repo; none has a LICENSE file); user-fetched
+    notes: >-
+      Tasks 4B.4, 4H.12, tier2 model (6 to 10 GB). Qwen3-VL-8B-Instruct with the refusal
+      direction removed from the language weights ("abliterated") by huihui-ai; GGUF conversion by
+      mradermacher. URL pinned to commit 03f1e8f28be1177d430866b31e0bc9a939c669d6; SHA-256 and size
+      from the Hugging Face LFS record (api/models tree), 2026-11-25.
+  qwen3_vl_8b_abliterated_mmproj_gguf:
+    # yamllint disable-line rule:line-length
+    url: https://huggingface.co/mradermacher/Huihui-Qwen3-VL-8B-Instruct-abliterated-GGUF/resolve/03f1e8f28be1177d430866b31e0bc9a939c669d6/Huihui-Qwen3-VL-8B-Instruct-abliterated.mmproj-f16.gguf
+    version: "F16"
+    sha256: "88b7d61987b89b820e9acbe4cb75233d063e5847aaeddc87783fee1f1b6782ef"
+    size: 1159030272
+    stage: assets
+    target: models/Huihui-Qwen3-VL-8B-Instruct-abliterated-GGUF/Huihui-Qwen3-VL-8B-Instruct-abliterated.mmproj-f16.gguf
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (model card licence field of the GGUF repo, of huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated and of
+      the base Qwen3-VL repo; none has a LICENSE file); user-fetched
+    notes: >-
+      Tasks 4B.4, 4H.12, tier2 and tier3 vision projector. Qwen3-VL-8B-Instruct with the refusal
+      direction removed from the language weights ("abliterated") by huihui-ai; GGUF conversion by
+      mradermacher. URL pinned to commit 03f1e8f28be1177d430866b31e0bc9a939c669d6; SHA-256 and size
+      from the Hugging Face LFS record (api/models tree), 2026-11-25.
+  qwen3_vl_8b_abliterated_q8_0_gguf:
+    # yamllint disable-line rule:line-length
+    url: https://huggingface.co/mradermacher/Huihui-Qwen3-VL-8B-Instruct-abliterated-GGUF/resolve/03f1e8f28be1177d430866b31e0bc9a939c669d6/Huihui-Qwen3-VL-8B-Instruct-abliterated.Q8_0.gguf
+    version: "Q8_0"
+    sha256: "2a80cab9a07998164351e47c67380cbd10df95afbe8f3726688b82723689c64c"
+    size: 8709520384
+    stage: assets
+    target: models/Huihui-Qwen3-VL-8B-Instruct-abliterated-GGUF/Huihui-Qwen3-VL-8B-Instruct-abliterated.Q8_0.gguf
+    profiles: [full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (model card licence field of the GGUF repo, of huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated and of
+      the base Qwen3-VL repo; none has a LICENSE file); user-fetched
+    notes: >-
+      Tasks 4B.4, 4H.12, tier3 model (10 to 20 GB). Qwen3-VL-8B-Instruct with the refusal
+      direction removed from the language weights ("abliterated") by huihui-ai; GGUF conversion by
+      mradermacher. URL pinned to commit 03f1e8f28be1177d430866b31e0bc9a939c669d6; SHA-256 and size
+      from the Hugging Face LFS record (api/models tree), 2026-11-25.
+  qwen3_vl_32b_abliterated_q4_k_m_gguf:
+    # yamllint disable-line rule:line-length
+    url: https://huggingface.co/mradermacher/Huihui-Qwen3-VL-32B-Instruct-abliterated-GGUF/resolve/49c9c05f49b8c65a893180b62135ed29f00068fb/Huihui-Qwen3-VL-32B-Instruct-abliterated.Q4_K_M.gguf
+    version: "Q4_K_M"
+    sha256: "1314be9ceb3687adf171f515d884a1abca9da1c08dab303fe22c6490f858c2a1"
+    size: 19762151264
+    stage: assets
+    target: models/Huihui-Qwen3-VL-32B-Instruct-abliterated-GGUF/Huihui-Qwen3-VL-32B-Instruct-abliterated.Q4_K_M.gguf
+    profiles: [full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (model card licence field of the GGUF repo, of huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated and of
+      the base Qwen3-VL repo; none has a LICENSE file); user-fetched
+    notes: >-
+      Tasks 4B.4, 4H.12, tier4 model (20 GB and over). Qwen3-VL-32B-Instruct with the refusal
+      direction removed from the language weights ("abliterated") by huihui-ai; GGUF conversion by
+      mradermacher. URL pinned to commit 49c9c05f49b8c65a893180b62135ed29f00068fb; SHA-256 and size
+      from the Hugging Face LFS record (api/models tree), 2026-11-25.
+  qwen3_vl_32b_abliterated_mmproj_gguf:
+    # yamllint disable-line rule:line-length
+    url: https://huggingface.co/mradermacher/Huihui-Qwen3-VL-32B-Instruct-abliterated-GGUF/resolve/49c9c05f49b8c65a893180b62135ed29f00068fb/Huihui-Qwen3-VL-32B-Instruct-abliterated.mmproj-f16.gguf
+    version: "F16"
+    sha256: "0e4278bdd66255cb8192f0ae3330eaf79fd3fd17406f7fea0640d6a0609e4ee9"
+    size: 1196795392
+    stage: assets
+    target: models/Huihui-Qwen3-VL-32B-Instruct-abliterated-GGUF/Huihui-Qwen3-VL-32B-Instruct-abliterated.mmproj-f16.gguf
+    profiles: [full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (model card licence field of the GGUF repo, of huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated and of
+      the base Qwen3-VL repo; none has a LICENSE file); user-fetched
+    notes: >-
+      Tasks 4B.4, 4H.12, tier4 vision projector. Qwen3-VL-32B-Instruct with the refusal
+      direction removed from the language weights ("abliterated") by huihui-ai; GGUF conversion by
+      mradermacher. URL pinned to commit 49c9c05f49b8c65a893180b62135ed29f00068fb; SHA-256 and size
+      from the Hugging Face LFS record (api/models tree), 2026-11-25.
+  siglip_base_patch16_224_onnx:
+    url: https://huggingface.co/Xenova/siglip-base-patch16-224/resolve/4649052661e53c7000355844105f8a1792088239/onnx/model.onnx
+    version: "base-patch16-224"
+    sha256: "c39b27cfce3c3076be799058e8b9a7c53b77991cb5658ad29caa30d766e3e103"
+    size: 813154118
+    stage: assets
+    target: models/siglip-base-patch16-224/model.onnx
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (google/siglip-base-patch16-224 card); the Xenova ONNX conversion repo states no
+      licence of its own, so it is taken to carry the base model's; user-fetched
+    notes: >-
+      Task 4B.5: SigLIP zero-shot classifier, combined image and text export (logits_per_image
+      output), used in place from ASSETS by airlock_ai/triage_runner.py. URL pinned to commit
+      4649052661e53c7000355844105f8a1792088239 (was resolve/main, which can change); SHA-256 and
+      size from the Hugging Face LFS record (api/models tree), 2026-11-19.
+  siglip_base_patch16_224_tokenizer:
+    url: https://huggingface.co/Xenova/siglip-base-patch16-224/resolve/4649052661e53c7000355844105f8a1792088239/tokenizer.json
+    version: "base-patch16-224"
+    sha256: "4a17c975210be5ab4c36b47d8dae4eefb866dbfb1e676e394aad85dc30a3ae08"
+    size: 2398744
+    stage: assets
+    target: models/siglip-base-patch16-224/tokenizer.json
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (google/siglip-base-patch16-224 card); the Xenova ONNX conversion repo states no
+      licence of its own, so it is taken to carry the base model's; user-fetched
+    notes: >-
+      Task 4B.5: SigLIP tokenizer for the label prompts. URL pinned to commit
+      4649052661e53c7000355844105f8a1792088239 (was resolve/main, which can change); downloaded and
+      hashed (not stored in LFS), 2026-11-19.
+  siglip_base_patch16_224_preprocessor:
+    url: https://huggingface.co/Xenova/siglip-base-patch16-224/resolve/4649052661e53c7000355844105f8a1792088239/preprocessor_config.json
+    version: "base-patch16-224"
+    sha256: "21ee046a8a52a65e5f9c177bf840bfb39ea66c9c54cf2760630efd58e0a3ec80"
+    size: 368
+    stage: assets
+    target: models/siglip-base-patch16-224/preprocessor_config.json
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      Apache-2.0 (google/siglip-base-patch16-224 card); the Xenova ONNX conversion repo states no
+      licence of its own, so it is taken to carry the base model's; user-fetched
+    notes: >-
+      Task 4B.5: SigLIP image size and normalisation. URL pinned to commit
+      4649052661e53c7000355844105f8a1792088239 (was resolve/main, which can change); downloaded and
+      hashed (not stored in LFS), 2026-11-19.
+  faster_whisper_small_model:
+    url: https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/model.bin
+    version: "small"
+    sha256: "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+    size: 483546902
+    stage: assets
+    target: models/faster-whisper-small/model.bin
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      MIT (Systran/faster-whisper-small card; OpenAI Whisper weights, which the openai/whisper
+      README calls MIT although the openai/whisper-small card says apache-2.0, both permissive);
+      user-fetched
+    notes: >-
+      Task 4B.7: faster-whisper small weights, used in place from ASSETS by
+      airlock_ai/whisper_runner.py. URL pinned to commit 536b0662742c02347bc0e980a01041f333bce120
+      (was resolve/main, which can change); SHA-256 and size from the Hugging Face LFS record
+      (api/models tree), 2026-11-19.
+  faster_whisper_small_config:
+    url: https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json
+    version: "small"
+    sha256: "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"
+    size: 2370
+    stage: assets
+    target: models/faster-whisper-small/config.json
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      MIT (Systran/faster-whisper-small card; OpenAI Whisper weights, which the openai/whisper
+      README calls MIT although the openai/whisper-small card says apache-2.0, both permissive);
+      user-fetched
+    notes: >-
+      Task 4B.7: faster-whisper small config. URL pinned to commit
+      536b0662742c02347bc0e980a01041f333bce120 (was resolve/main, which can change); downloaded and
+      hashed (not stored in LFS), 2026-11-19.
+  faster_whisper_small_tokenizer:
+    url: https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/tokenizer.json
+    version: "small"
+    sha256: "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+    size: 2203239
+    stage: assets
+    target: models/faster-whisper-small/tokenizer.json
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      MIT (Systran/faster-whisper-small card; OpenAI Whisper weights, which the openai/whisper
+      README calls MIT although the openai/whisper-small card says apache-2.0, both permissive);
+      user-fetched
+    notes: >-
+      Task 4B.7: faster-whisper small tokenizer. URL pinned to commit
+      536b0662742c02347bc0e980a01041f333bce120 (was resolve/main, which can change); downloaded and
+      hashed (not stored in LFS), 2026-11-19.
+  faster_whisper_small_vocabulary:
+    url: https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/vocabulary.txt
+    version: "small"
+    sha256: "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+    size: 459861
+    stage: assets
+    target: models/faster-whisper-small/vocabulary.txt
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      MIT (Systran/faster-whisper-small card; OpenAI Whisper weights, which the openai/whisper
+      README calls MIT although the openai/whisper-small card says apache-2.0, both permissive);
+      user-fetched
+    notes: >-
+      Task 4B.7: faster-whisper small vocabulary. URL pinned to commit
+      536b0662742c02347bc0e980a01041f333bce120 (was resolve/main, which can change); downloaded and
+      hashed (not stored in LFS), 2026-11-19.
+  # Python wheels for /opt/whisper and /opt/triage (role tools_ai). Hashes from 'pip download'
+  # for CPython 3.12 manylinux x86_64, checked against the PyPI JSON API, 2026-11-15.
+  wheel_anyio:
+    url: https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl
+    version: "4.16.0"
+    sha256: "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+    size: 134521
+    stage: assets
+    target: wheels/anyio-4.16.0-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MIT"
+    notes: "Speech venv /opt/whisper."
+  wheel_av:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/e1/7f/9f1237feb894afa472ef834aa1fbfe4d6398f28dc7e86a1b418650204c36/av-19.0.2-cp312-abi3-manylinux_2_28_x86_64.whl
+    version: "19.0.2"
+    sha256: "9c1da7aad0fa6c13b4a5c1e7985be0d13f8526a96284573acaf3d55ead6d3fe8"
+    size: 34990159
+    stage: assets
+    target: wheels/av-19.0.2-cp312-abi3-manylinux_2_28_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "BSD-3-Clause"
+    notes: "Speech venv /opt/whisper."
+  wheel_click:
+    url: https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl
+    version: "8.5.1"
+    sha256: "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+    size: 126163
+    stage: assets
+    target: wheels/click-8.5.1-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "BSD-3-Clause"
+    notes: "Speech venv /opt/whisper."
+  wheel_ctranslate2:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/61/41/f416fe0c6be955b0cdb8c09df145965d33bfd8a847b13229f547c1a7a5fd/ctranslate2-4.9.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+    version: "4.9.0"
+    sha256: "5d9b3edd73ba665f16a19cd3a498ce74fbfb6204bc0ac321f00f2600a41e8810"
+    size: 42804016
+    stage: assets
+    target: wheels/ctranslate2-4.9.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MIT"
+    notes: "Speech venv /opt/whisper."
+  wheel_faster_whisper:
+    url: https://files.pythonhosted.org/packages/05/99/49ee85903dee060d9f08297b4a342e5e0bcfca2f027a07b4ee0a38ab13f9/faster_whisper-1.2.1-py3-none-any.whl
+    version: "1.2.1"
+    sha256: "79a66ad50688c0b794dd501dc340a736992a6342f7f95e5811be60b5224a26a7"
+    size: 1118909
+    stage: assets
+    target: wheels/faster_whisper-1.2.1-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MIT"
+    notes: "Speech venv /opt/whisper."
+  wheel_filelock:
+    url: https://files.pythonhosted.org/packages/ef/90/5d0096a325aa0f83ba7a3968bfb485b67e32c947bdf9cd0fcb4b485be718/filelock-4.2.10-py3-none-any.whl
+    version: "4.2.10"
+    sha256: "9479aaeb4db20b5a53e3da28493edd24720b66b8a0b84030aa56ccdf243d6857"
+    size: 218040
+    stage: assets
+    target: wheels/filelock-4.2.10-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MIT"
+    notes: "Speech venv /opt/whisper."
+  wheel_flatbuffers:
+    url: https://files.pythonhosted.org/packages/e8/2d/d2a548598be01649e2d46231d151a6c56d10b964d94043a335ae56ea2d92/flatbuffers-25.12.19-py2.py3-none-any.whl
+    version: "25.12.19"
+    sha256: "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"
+    size: 26661
+    stage: assets
+    target: wheels/flatbuffers-25.12.19-py2.py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "Apache-2.0"
+    notes: "Classifier venv /opt/triage and speech venv /opt/whisper."
+  wheel_fsspec:
+    url: https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl
+    version: "2026.9.0"
+    sha256: "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"
+    size: 221738
+    stage: assets
+    target: wheels/fsspec-2026.9.0-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "BSD-3-Clause"
+    notes: "Speech venv /opt/whisper."
+  wheel_h11:
+    url: https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl
+    version: "0.16.0"
+    sha256: "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+    size: 37515
+    stage: assets
+    target: wheels/h11-0.16.0-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MIT"
+    notes: "Speech venv /opt/whisper."
+  wheel_hf_xet:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/f8/1e/1e8ecc05ef034e9a95c18ed32d2ec07905a7cd2ca611a9d88e25ee1f4850/hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+    version: "1.8.0"
+    sha256: "29dab7c904cd1914a0439c6e1306c12c7497c8bd32290fbe563ebf51ca4b6d6d"
+    size: 4292483
+    stage: assets
+    target: wheels/hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "Apache-2.0"
+    notes: "Speech venv /opt/whisper."
+  wheel_httpcore2:
+    url: https://files.pythonhosted.org/packages/af/c2/ce417c397afa5181f0e3c6ff01a4d01639414e1adef08730d97571297151/httpcore2-2.16.0-py3-none-any.whl
+    version: "2.16.0"
+    sha256: "5c4358319f2602d984ad93182c9fee5160f22e9da7babdda870a5e7c4e2dc34f"
+    size: 85070
+    stage: assets
+    target: wheels/httpcore2-2.16.0-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "BSD-3-Clause"
+    notes: "Speech venv /opt/whisper."
+  wheel_httpx2:
+    url: https://files.pythonhosted.org/packages/7b/3d/2e4bc4fd1ef9770871669adb348d612a6e4786b303a23f9935b81c48dd60/httpx2-2.16.0-py3-none-any.whl
+    version: "2.16.0"
+    sha256: "fd2c5d7909e8d86fe92d53020c310ca0e4e431b838c207c5754b9bbf0308d49a"
+    size: 97880
+    stage: assets
+    target: wheels/httpx2-2.16.0-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "BSD-3-Clause"
+    notes: "Speech venv /opt/whisper."
+  wheel_huggingface_hub:
+    url: https://files.pythonhosted.org/packages/d4/55/ff47f1b082ecf5f43f4bc1e3b932d68eead171dabbbd1a92666c686301d7/huggingface_hub-2.4.0-py3-none-any.whl
+    version: "2.4.0"
+    sha256: "42ecfd93ede47bdd333daebbf66a32d7bfe2e18752754fe4d2d4f98a0179d801"
+    size: 857021
+    stage: assets
+    target: wheels/huggingface_hub-2.4.0-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "Apache-2.0"
+    notes: "Speech venv /opt/whisper (imported by faster-whisper; HF_HUB_OFFLINE=1, no network)."
+  wheel_idna:
+    url: https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl
+    version: "3.20"
+    sha256: "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+    size: 69583
+    stage: assets
+    target: wheels/idna-3.20-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "BSD-3-Clause"
+    notes: "Speech venv /opt/whisper."
+  wheel_nudenet:
+    url: https://files.pythonhosted.org/packages/1c/ee/1aa02d44ba958cc77e16ff1e41a0aac5e721037db7bf62b9c9d124917f87/nudenet-3.4.2-py3-none-any.whl
+    version: "3.4.2"
+    sha256: "5937dbd84e5d8e5de038f08ffea5a1bb50a08475776bf2b4795914ce0eaf0331"
+    size: 10595223
+    stage: assets
+    target: wheels/nudenet-3.4.2-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: >-
+      AGPL-3.0 (LICENSE file in the wheel and the repo; PyPI metadata says MIT); the bundled
+      320n.onnx states no licence (YOLOv8n-based; Ultralytics says trained models are AGPL-3.0)
+    notes: >-
+      Classifier venv /opt/triage. Carries the NudeNet 320n detector model (nudenet/320n.onnx),
+      so the model is pinned by this hash.
+  wheel_numpy:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/43/a3/c799c62e19c337e6d3770b08e475887fb30ce8477d3c09efca6b2f0228a6/numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+    version: "2.5.4"
+    sha256: "fbde6962867ee75b48b0ee29b2b9372ec5d617799dbaf38e82dc0596f2f7738a"
+    size: 16727283
+    stage: assets
+    target: wheels/numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+    notes: "Classifier venv /opt/triage and speech venv /opt/whisper."
+  wheel_onnxruntime:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/a3/81/55845186c20cba59f614991f4065dea148e48eeb9749893768c85ce64327/onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl
+    version: "1.32.0"
+    sha256: "99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8"
+    size: 27780211
+    stage: assets
+    target: wheels/onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MIT"
+    notes: "Classifier venv /opt/triage and speech venv /opt/whisper (CPU execution provider)."
+  wheel_opencv_python_headless:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/9b/21/f6ef335f6e65724aa78b8d792b48d40a48c381715f1e62f5a5049e09d07e/opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl
+    version: "5.0.0.93"
+    sha256: "ed709fdf9aa0bd1f2ed8549e71d19449b03a675bb581eb292285f6861953be37"
+    size: 61204038
+    stage: assets
+    target: wheels/opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "Apache-2.0"
+    notes: "Classifier venv /opt/triage (required by NudeNet)."
+  wheel_packaging:
+    url: https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl
+    version: "26.3"
+    sha256: "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+    size: 129956
+    stage: assets
+    target: wheels/packaging-26.3-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "Apache-2.0 OR BSD-2-Clause"
+    notes: "Classifier venv /opt/triage and speech venv /opt/whisper."
+  wheel_pillow:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+    version: "13.0.0"
+    sha256: "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca"
+    size: 7144542
+    stage: assets
+    target: wheels/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MIT-CMU"
+    notes: "Classifier venv /opt/triage."
+  wheel_protobuf:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/db/f3/3996583dd2906297a637af12114deddf7658af6e683fedb83be061983fb5/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl
+    version: "7.36.2"
+    sha256: "89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2"
+    size: 343223
+    stage: assets
+    target: wheels/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "BSD-3-Clause"
+    notes: "Classifier venv /opt/triage and speech venv /opt/whisper."
+  wheel_pyyaml:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/8b/9d/b3589d3877982d4f2329302ef98a8026e7f4443c765c46cfecc8858c6b4b/pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+    version: "6.0.3"
+    sha256: "ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc"
+    size: 807870
+    stage: assets
+    target: wheels/pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MIT"
+    notes: "Speech venv /opt/whisper."
+  wheel_tokenizers:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/3a/40/6706b82693715581457c6d5423eaa7faae576bb0526c5738a57085eb4449/tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+    version: "0.23.3"
+    sha256: "376851d22bcf9d650a5c3090bb83e6cf9e895fbf0595369fa4cd43c1f69b5f87"
+    size: 3396193
+    stage: assets
+    target: wheels/tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "Apache-2.0"
+    notes: "Classifier venv /opt/triage (installed --no-deps) and speech venv /opt/whisper."
+  wheel_tqdm:
+    url: https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl
+    version: "4.70.1"
+    sha256: "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73"
+    size: 80199
+    stage: assets
+    target: wheels/tqdm-4.70.1-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MPL-2.0 AND MIT"
+    notes: "Speech venv /opt/whisper."
+  wheel_truststore:
+    url: https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl
+    version: "0.10.5"
+    sha256: "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"
+    size: 19017
+    stage: assets
+    target: wheels/truststore-0.10.5-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "MIT"
+    notes: "Speech venv /opt/whisper."
+  wheel_typing_extensions:
+    url: https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl
+    version: "4.16.0"
+    sha256: "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    size: 45571
+    stage: assets
+    target: wheels/typing_extensions-4.16.0-py3-none-any.whl
+    profiles: [default, full]
+    verify: sha256
+    license: "PSF-2.0"
+    notes: "Speech venv /opt/whisper."
+  # Task 4A.4 (assets package): staged by scripts/fetch-assets.* only when the profile turns
+  # malwarebazaar on; sent with the abuse.ch Auth-Key header, which is never stored.
+  malwarebazaar_sha256_full:
+    url: https://bazaar.abuse.ch/export/txt/sha256/full/
+    version: "daily"
+    sha256: null
+    size: null
+    stage: assets
+    target: hashsets/malwarebazaar/full_sha256.zip
+    profiles: [malwarebazaar]
+    verify: trusted_at_staging
+    license: >-
+      abuse.ch Terms of Use and website Terms and Conditions (not CC0): free for not-for-profit
+      use, all other rights reserved, no copying without consent (read 2026-11-20); user-fetched,
+      never baked, off in every profile
+    notes: >-
+      Full SHA-256 export, changes daily, so no pinned hash: the fetcher records the SHA-256 it
+      saw in profile.json and the drive checks it again. On 2026-11-20 this URL returned HTTP
+      410 Gone; abuse.ch now serves exports from mb-api.abuse.ch with the key as a URL parameter,
+      which hard rule 4 forbids (header only). Off in every profile until a header-key export
+      exists (decision log 2026-11-20). abuse.ch's terms put CC0 only on Feodo Tracker, SSL
+      Blacklist and YARAify, not on MalwareBazaar.
+  # --- Hash sets and signatures (role tools_hashsets, Milestone 4A) --------------------------
+  # Task 4A.3: ClamAV's own signature databases, checked with `sigtool --info` (vendor
+  # signature) when staged and again at provisioning; copied to /opt/hashsets/clamav.
+  clamav_main_cvd:
+    url: https://database.clamav.net/main.cvd
+    version: "rolling"
+    sha256: null
+    size: null
+    stage: assets
+    target: hashsets/clamav/main.cvd
+    profiles: [clamav]
+    verify: vendor_signature
+    license: >-
+      GPL-2.0 (the COPYING file inside each CVD, read 2026-11-20 from main, daily and
+      bytecode); Cisco allows downloads only by freshclam or cvdupdate; user-fetched, never baked
+    notes: >-
+      Republished by ClamAV, so no pinned hash: ClamAV's own signature is the check (sigtool).
+      The URL names the file; the fetchers get it by running Cisco's cvdupdate
+      (scripts/cvdupdate-requirements.txt), because the CDN answers 403 to other clients and
+      ClamAV's FAQ denies scripted downloads (decision log 2026-11-20). Fetched that way and
+      checked with sigtool on 2026-11-20 (main 63, daily 28189).
+  clamav_daily_cvd:
+    url: https://database.clamav.net/daily.cvd
+    version: "rolling"
+    sha256: null
+    size: null
+    stage: assets
+    target: hashsets/clamav/daily.cvd
+    profiles: [clamav]
+    verify: vendor_signature
+    license: >-
+      GPL-2.0 (the COPYING file inside each CVD, read 2026-11-20 from main, daily and
+      bytecode); Cisco allows downloads only by freshclam or cvdupdate; user-fetched, never baked
+    notes: >-
+      Changes daily, so no pinned hash: ClamAV's own signature is the check (sigtool). The URL
+      names the file; the fetchers get it by running Cisco's cvdupdate
+      (scripts/cvdupdate-requirements.txt), because the CDN answers 403 to other clients and
+      ClamAV's FAQ denies scripted downloads (decision log 2026-11-20). Fetched that way and
+      checked with sigtool on 2026-11-20 (daily 28189).
+  # Task 4A.2: NSRL RDSv3 Modern minimal (SQLite in a zip). Extracted at provisioning to
+  # /opt/hashsets/nsrl (nsrl_on_image: true) or OUTPUT/nsrl (default).
+  nsrl_rds_modern_minimal:
+    url: https://s3.amazonaws.com/rds.nsrl.nist.gov/RDS/rds_2026.03.1/RDS_2026.03.1_modern_minimal.zip
+    version: "2026.03.1"
+    sha256: "b14b5493ff2d5e0cbf0f664cfc01884bcf36d18f5ac8930e10993de022b553ab"
+    size: 18775337326
+    stage: assets
+    target: hashsets/nsrl/RDS_2026.03.1_modern_minimal.zip
+    profiles: [nsrl]
+    verify: sha256
+    license: >-
+      Public domain (17 U.S.C. 105); NIST's redistribution policy: "Redistribution is free and
+      encouraged" (read 2026-11-20); user-fetched
+    notes: >-
+      Newest full Modern Minimal release on NIST's Current RDS page on 2026-11-19: 2026.06.1 and
+      2026.09.1 are published only as deltas (decision log 2026-11-19). The bucket is
+      rds.nsrl.nist.gov (the earlier rds.nist.gov does not exist). NIST publishes no file hash
+      for the zip, only SQLite dbhash values; sha256 and size are from one streamed download on
+      2026-11-19 (size equal to the server's Content-Length). NIST's dbhashes.txt for this release
+      gives a77c6fe9d09360002b72c7e43c32b8547bd331fa for RDS_2026.03.1_modern_minimal.db.
+  # Task 4A.5: the YARA rule pack, pinned by commit. It is also what the ci profile stages
+  # (yara: true), so CI staging exercises one real pinned download. YARA Forge core was dropped
+  # (decision log 2026-11-20): 18 of its 34 source rule sets state no licence.
+  yara_signature_base:
+    # yamllint disable-line rule:line-length
+    url: https://github.com/Neo23x0/signature-base/archive/36ab70428fc5b52701b7ee6107c853ff019ed759.tar.gz
+    version: "36ab70428fc5b52701b7ee6107c853ff019ed759"
+    sha256: "f63f2184ba3608876d695b4003b6e198ba129438dbd5aa9cb4b51ff0a86ebbe4"
+    size: 1882246
+    stage: assets
+    target: yara/signature-base.tar.gz
+    profiles: [yara]
+    verify: sha256
+    license: >-
+      Detection Rule License (DRL) 1.1 (LICENSE at the pinned commit), except rules whose license
+      meta names another: 13 CC BY-NC 4.0, GPL-3.0, CC BY 4.0, BSD-2-Clause, MIT (read 2026-11-20);
+      user-fetched
+    notes: >-
+      Neo23x0 signature-base, yara/ folder compiled at provisioning with empty externals (filename,
+      filepath, extension, filetype, owner, md5). Commit 36ab704 (master, merged 2026-10-29) is the
+      newest master commit at least two weeks old on 2026-11-15, found with git ls-remote and a
+      shallow fetch; its LICENSE is DRL 1.1. Tarball downloaded twice on 2026-11-19 with identical
+      hashes (749 .yar files). GitHub archive tarballs are usually byte-stable but not guaranteed to
+      be: if the hash ever changes, re-check the tree against the commit before re-pinning.
+  # Task 4B.15 (assets package): Ubuntu's signed NVIDIA 580 driver for this image's kernel ABI
+  # (7.0.0-42, linux-generic-hwe-24.04 in the apt_snapshot 20261101T000000Z), staged only when a
+  # profile sets nvidia_proprietary: true and installed offline by tools_ai (no DKMS, no MOK).
+  # The set is the dependency closure of linux-modules-nvidia-580-7.0.0-42-generic,
+  # libnvidia-gl-580 (Vulkan) and nvidia-kernel-common-580, minus packages already on the image.
+  nvidia_deb_binutils:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/b/binutils/binutils_2.42-4ubuntu2.10_amd64.deb
+    version: "2.42-4ubuntu2.10"
+    sha256: "b3b5a84181a38fd191820b2cdcc1a3eeb1cd6333ad472f2092f96e81047e9c74"
+    size: 18154
+    stage: assets
+    target: nvidia/binutils_2.42-4ubuntu2.10_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "GPL-3.0-or-later (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_binutils_common:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/b/binutils/binutils-common_2.42-4ubuntu2.10_amd64.deb
+    version: "2.42-4ubuntu2.10"
+    sha256: "d136073f5e2153f3df11c1d08d66727b9466b28ff483f50085f14bbe3464b5ee"
+    size: 240286
+    stage: assets
+    target: nvidia/binutils-common_2.42-4ubuntu2.10_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "GPL-3.0-or-later (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_binutils_x86_64_linux_gnu:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/b/binutils/binutils-x86-64-linux-gnu_2.42-4ubuntu2.10_amd64.deb
+    version: "2.42-4ubuntu2.10"
+    sha256: "1e510a15f30208d39edcd840e48f26a77bbca7c417805eeccb1e3f7de198ef29"
+    size: 2462744
+    stage: assets
+    target: nvidia/binutils-x86-64-linux-gnu_2.42-4ubuntu2.10_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "GPL-3.0-or-later (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_libbinutils:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/b/binutils/libbinutils_2.42-4ubuntu2.10_amd64.deb
+    version: "2.42-4ubuntu2.10"
+    sha256: "064dce00ce94e1fc2d33779cb0071088f4c8aac79e85345f2e78a020f7d14699"
+    size: 576834
+    stage: assets
+    target: nvidia/libbinutils_2.42-4ubuntu2.10_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "GPL-3.0-or-later (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_libctf_nobfd0:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/b/binutils/libctf-nobfd0_2.42-4ubuntu2.10_amd64.deb
+    version: "2.42-4ubuntu2.10"
+    sha256: "da352eb7fa6c4369d2a6c1e5e680f574eda2e38576563326b18d9e47e61c4078"
+    size: 98012
+    stage: assets
+    target: nvidia/libctf-nobfd0_2.42-4ubuntu2.10_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "GPL-3.0-or-later (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_libctf0:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/b/binutils/libctf0_2.42-4ubuntu2.10_amd64.deb
+    version: "2.42-4ubuntu2.10"
+    sha256: "7ec86d697c3668503c85f308a6832f092075b5880ad002f22185264da0bd4645"
+    size: 94474
+    stage: assets
+    target: nvidia/libctf0_2.42-4ubuntu2.10_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "GPL-3.0-or-later (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_libgprofng0:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/b/binutils/libgprofng0_2.42-4ubuntu2.10_amd64.deb
+    version: "2.42-4ubuntu2.10"
+    sha256: "1b7e3c2fc162e8358ca6e5a3fffdb4d0d632f790630323215841bb36a63c0ab8"
+    size: 848684
+    stage: assets
+    target: nvidia/libgprofng0_2.42-4ubuntu2.10_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "GPL-3.0-or-later (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_libnvidia_common_580:
+    # yamllint disable-line rule:line-length
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/restricted/n/nvidia-graphics-drivers-580/libnvidia-common-580_580.178.04-0ubuntu0.24.04.1_all.deb
+    version: "580.178.04-0ubuntu0.24.04.1"
+    sha256: "f8e8d82545b1c31dc8de50a6bdb9d262c75a0bd458df97cf862f09539ef8857b"
+    size: 18608
+    stage: assets
+    target: nvidia/libnvidia-common-580_580.178.04-0ubuntu0.24.04.1_all.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "NVIDIA proprietary driver licence (Ubuntu restricted, redistributed by Canonical)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_libnvidia_compute_580:
+    # yamllint disable-line rule:line-length
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/restricted/n/nvidia-graphics-drivers-580/libnvidia-compute-580_580.178.04-0ubuntu0.24.04.1_amd64.deb
+    version: "580.178.04-0ubuntu0.24.04.1"
+    sha256: "ca6c90bd99ecb40ab8f336b7b2084c5c169b924c1793f17c148e6e8821da12db"
+    size: 59443980
+    stage: assets
+    target: nvidia/libnvidia-compute-580_580.178.04-0ubuntu0.24.04.1_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "NVIDIA proprietary driver licence (Ubuntu restricted, redistributed by Canonical)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_libnvidia_egl_wayland1:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/e/egl-wayland/libnvidia-egl-wayland1_1.1.13-1ubuntu0.1_amd64.deb
+    version: "1:1.1.13-1ubuntu0.1"
+    sha256: "d5d3e8f20bb46ad519dc1124d306d3b6cac5d3936a16aeba8ab801f164fb18c7"
+    size: 30832
+    stage: assets
+    target: nvidia/libnvidia-egl-wayland1_1.1.13-1ubuntu0.1_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "MIT (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_libnvidia_gl_580:
+    # yamllint disable-line rule:line-length
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/restricted/n/nvidia-graphics-drivers-580/libnvidia-gl-580_580.178.04-0ubuntu0.24.04.1_amd64.deb
+    version: "580.178.04-0ubuntu0.24.04.1"
+    sha256: "d75a237c2052abe37c222bb053320323cec5d007aceba755aa70f3bffc254082"
+    size: 172815832
+    stage: assets
+    target: nvidia/libnvidia-gl-580_580.178.04-0ubuntu0.24.04.1_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "NVIDIA proprietary driver licence (Ubuntu restricted, redistributed by Canonical)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_libsframe1:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/b/binutils/libsframe1_2.42-4ubuntu2.10_amd64.deb
+    version: "2.42-4ubuntu2.10"
+    sha256: "72093fb456864db55f1352bfa5e952a94f7abaff64e71dff1fbf001db1984564"
+    size: 15724
+    stage: assets
+    target: nvidia/libsframe1_2.42-4ubuntu2.10_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "GPL-3.0-or-later (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_linux_modules_nvidia_580_7_0_0_42_generic:
+    # yamllint disable-line rule:line-length
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/restricted/l/linux-restricted-modules-hwe-7.0/linux-modules-nvidia-580-7.0.0-42-generic_7.0.0-42.42~24.04.1_amd64.deb
+    version: "7.0.0-42.42~24.04.1"
+    sha256: "7b96691ab6b34356d35621269bcad618032d800d4a14563ce269bda30362aad4"
+    size: 7054
+    stage: assets
+    target: nvidia/linux-modules-nvidia-580-7.0.0-42-generic.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "NVIDIA proprietary objects with GPL-2.0 kernel glue (Ubuntu restricted, Canonical-signed)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_linux_objects_nvidia_580_7_0_0_42_generic:
+    # yamllint disable-line rule:line-length
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/restricted/l/linux-restricted-modules-hwe-7.0/linux-objects-nvidia-580-7.0.0-42-generic_7.0.0-42.42~24.04.1_amd64.deb
+    version: "7.0.0-42.42~24.04.1"
+    sha256: "d83aab4b0e57d858209992542f185e5953ec307e3203a6bac2d7d9b9c617e4d0"
+    size: 98199038
+    stage: assets
+    target: nvidia/linux-objects-nvidia-580-7.0.0-42-generic.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "NVIDIA proprietary objects with GPL-2.0 kernel glue (Ubuntu restricted, Canonical-signed)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_linux_signatures_nvidia_7_0_0_42_generic:
+    # yamllint disable-line rule:line-length
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/restricted/l/linux-restricted-signatures-hwe-7.0/linux-signatures-nvidia-7.0.0-42-generic_7.0.0-42.42~24.04.1_amd64.deb
+    version: "7.0.0-42.42~24.04.1"
+    sha256: "9957d2d824f078cef50793a75ca64932f93a03c09129ef8b4d2369e92d3ebf5a"
+    size: 17670
+    stage: assets
+    target: nvidia/linux-signatures-nvidia-7.0.0-42-generic.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "NVIDIA proprietary objects with GPL-2.0 kernel glue (Ubuntu restricted, Canonical-signed)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_nvidia_firmware_580_580_178_04:
+    # yamllint disable-line rule:line-length
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/restricted/n/nvidia-graphics-drivers-580/nvidia-firmware-580-580.178.04_580.178.04-0ubuntu0.24.04.1_amd64.deb
+    version: "580.178.04-0ubuntu0.24.04.1"
+    sha256: "f1aa627d2d0c17a924fa447abd6729c047292cc0d7c8c7104eafd8b73a2fcc19"
+    size: 76021116
+    stage: assets
+    target: nvidia/nvidia-firmware-580-580.178.04_580.178.04-0ubuntu0.24.04.1_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "NVIDIA proprietary driver licence (Ubuntu restricted, redistributed by Canonical)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_nvidia_kernel_common_580:
+    # yamllint disable-line rule:line-length
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/restricted/n/nvidia-graphics-drivers-580/nvidia-kernel-common-580_580.178.04-0ubuntu0.24.04.1_amd64.deb
+    version: "580.178.04-0ubuntu0.24.04.1"
+    sha256: "f15c8327d015b0f4e0718831e2a114983d33d961d89b4e13350b476a6ea302d6"
+    size: 779998
+    stage: assets
+    target: nvidia/nvidia-kernel-common-580_580.178.04-0ubuntu0.24.04.1_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "NVIDIA proprietary driver licence (Ubuntu restricted, redistributed by Canonical)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  nvidia_deb_ocl_icd_libopencl1:
+    url: https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/pool/main/o/ocl-icd/ocl-icd-libopencl1_2.3.2-1build1_amd64.deb
+    version: "2.3.2-1build1"
+    sha256: "6d98029b06335bc23166834719ac5e697bcb4a136b40eebc263dfe481e05839b"
+    size: 38530
+    stage: assets
+    target: nvidia/ocl-icd-libopencl1_2.3.2-1build1_amd64.deb
+    profiles: [nvidia_proprietary]
+    verify: sha256
+    license: "BSD-2-Clause (Ubuntu main)"
+    notes: "SHA-256 from the snapshot Packages index (2 checked by download 2026-11-15). Kernel ABI 7.0.0-42: regenerate when apt_snapshot changes."
+  # --- Forensic tool roles (Milestone 4, tasks 4.3-4.9, 6.5) ---------------------------------
+  # PyPI venvs: one entry per top-level package. The whole dependency closure is pinned by
+  # SHA-256 in the role's files/requirements.txt (tests/unit/test_tools_pins.py checks they agree).
+  dissect_pypi:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/a8/46/109af8278f04d0a29143bd8efd056221281f3fabe0c96f3df7e7ed04a9b2/dissect-3.22-py3-none-any.whl
+    version: "3.22"
+    sha256: "00fd4e21e4ea6418bcc3f794b55720a20ccf92817e8dc1a1db651d90d5bba42e"
+    size: 16174
+    stage: image
+    target: null
+    profiles: [image]
+    verify: sha256
+    license: "AGPL-3.0-or-later (dependencies: tools_dissect/files/requirements.txt)"
+    notes: >-
+      Task 4.3: venv /opt/dissect. Hash from 'pip download' and the PyPI JSON API, 2026-11-15. The
+      55 dependencies (wheels for CPython 3.12 manylinux x86_64, one sdist: fusepy) are hashed in
+      ansible/roles/tools_dissect/files/requirements.txt.
+  plaso_pypi:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/ee/09/01bd08677d97cb74d751319612bce601eacbcec17aa4e0faf4d230c35e58/plaso-20261027-py3-none-any.whl
+    version: "20261027"
+    sha256: "1e14fecfc3be7ae329b4afee82b3d49fda4004c081bd704bc53ae3457e2974b0"
+    size: 2983077
+    stage: image
+    target: null
+    profiles: [image]
+    verify: sha256
+    license: "Apache-2.0 (dependencies: tools_timeline/files/requirements.txt)"
+    notes: >-
+      Task 4.5: venv /opt/plaso. Hash from 'pip download' and the PyPI JSON API, 2026-11-15. The 72
+      dependencies (wheels for CPython 3.12 manylinux x86_64; sdists acstore, artifacts, dfwinreg,
+      dtfabric) are hashed in ansible/roles/tools_timeline/files/requirements.txt.
+  usncarve_pypi:
+    # yamllint disable-line rule:line-length
+    url: https://files.pythonhosted.org/packages/80/ae/db6ae24e22b2355e923ac83601c6c8c3c40bd1bcc2858556680cf9861f86/usncarve-1.2.2.tar.gz
+    version: "1.2.2"
+    sha256: "fa566a81b2a735cad54df1def9f9bb8f84da560b30a47d49e54f81b8f794fa3c"
+    size: 2776
+    stage: image
+    target: null
+    profiles: [image]
+    verify: sha256
+    license: "Apache-2.0"
+    notes: >-
+      Task 4.6: venv /opt/usncarve (USN record carver,
+      github.com/PoorBillionaire/USN-Record-Carver). Source-only on PyPI; hash from 'pip download'
+      and the PyPI JSON API, 2026-11-15. Pinned again in
+      ansible/roles/tools_carve/files/requirements.txt.
+  bulk_extractor_source:
+    # yamllint disable-line rule:line-length
+    url: https://github.com/simsong/bulk_extractor/releases/download/v2.1.1/bulk_extractor-2.1.1.tar.gz
+    version: "2.1.1"
+    sha256: "0cd57c743581a66ea94d49edac2e89210c80a2a7cc90dd254d56940b3d41b7f7"
+    size: 12369744
+    stage: image
+    target: null
+    profiles: [image]
+    verify: sha256
+    license: "MIT and US-Government public domain (bundled parts: licenses/ in the tarball)"
+    notes: >-
+      Task 4.6: noble has no bulk-extractor package, so the role builds this release tarball
+      (decision log 2026-11-15). Downloaded and hashed 2026-11-15; built and run (bulk_extractor
+      -V) on Ubuntu 24.04 the same day. Check for a newer release before each image release.
+  # EZ Tools (task 4.4), net10.0 builds (every runtimeconfig.json says tfm net10.0, framework
+  # 10.0.0). download.ericzimmermanstools.com/net9/, /net10/ and /net6/ all redirect to /net/,
+  # which serves only the newest build, so there is no .NET 9 build any more (checked
+  # 2026-11-20). Staged on ASSETS by the fetcher, unpacked at first boot.
+  eztools_mftecmd:
+    url: https://download.ericzimmermanstools.com/net/MFTECmd.zip
+    version: "2026.10.6.0"
+    sha256: "f390ce9077f96bcf34561a75c82933f21403fa3e5fda49bcb739a5dda7cddd47"
+    size: 2429606
+    stage: assets
+    target: eztools/MFTECmd.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the MFTECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:59:32 GMT); version
+      is the FileVersion of MFTECmd.dll (ProductVersion
+      2026.10.6+2faad79e5338123061bc5893ccd2055aba72a68f). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_rbcmd:
+    url: https://download.ericzimmermanstools.com/net/RBCmd.zip
+    version: "2026.10.1.0"
+    sha256: "e08420440e7d81da4aa0f85748cab54c3f2d4facff7ffe38f43bcac84b31ca3b"
+    size: 1737756
+    stage: assets
+    target: eztools/RBCmd.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the RBCmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:30 GMT); version
+      is the FileVersion of RBCmd.dll (ProductVersion
+      2026.10.1+f2ed07ab4634064e7dbc02a1155fd70b7ff3f51b). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_lecmd:
+    url: https://download.ericzimmermanstools.com/net/LECmd.zip
+    version: "2026.10.4.0"
+    sha256: "efd85ba6694a4aab89121653d7a5512f54406448eabc7b569d364ed9f7db2f2a"
+    size: 2643038
+    stage: assets
+    target: eztools/LECmd.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the LECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Thu, 29 Oct 2026 15:41:30 GMT); version
+      is the FileVersion of LECmd.dll (ProductVersion
+      2026.10.4+b5bbf29e4b58384fe7bd4384cb4851960c31dc83). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_jlecmd:
+    url: https://download.ericzimmermanstools.com/net/JLECmd.zip
+    version: "2026.10.6.0"
+    sha256: "5867b9103e66ee160ce9e4e93b5b0cd15ae376683a89503cb3f95d2fdc2cd6e2"
+    size: 2587567
+    stage: assets
+    target: eztools/JLECmd.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the JLECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Thu, 29 Oct 2026 15:41:27 GMT); version
+      is the FileVersion of JLECmd.dll (ProductVersion
+      2026.10.6+256962fcb3690d779faba11726dd63ee500ae2a7). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_pecmd:
+    url: https://download.ericzimmermanstools.com/net/PECmd.zip
+    version: "2026.10.3.0"
+    sha256: "9e71c85290f518af53db9928552c2344a130c984bf4451e0ec158e5c2f80f105"
+    size: 2333488
+    stage: assets
+    target: eztools/PECmd.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the PECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:30 GMT); version
+      is the FileVersion of PECmd.dll (ProductVersion
+      2026.10.3+6586b8ab2417e4881b3e0166668ed3f1251204e3). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_evtxecmd:
+    url: https://download.ericzimmermanstools.com/net/EvtxECmd.zip
+    version: "2026.10.2.0"
+    sha256: "efd5b3df9a526fad7e2f2a628911f6db80553e3e0468caef8f9e9a49926cb5d0"
+    size: 3396511
+    stage: assets
+    target: eztools/EvtxECmd.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the evtx repository on GitHub, read 2026-11-20; the zip carries no licence
+      file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:26 GMT); version
+      is the FileVersion of EvtxeCmd/EvtxECmd.dll (ProductVersion
+      2026.10.2+fbf2f66736669689bfb95f735f7eca86d29d9800). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_amcacheparser:
+    url: https://download.ericzimmermanstools.com/net/AmcacheParser.zip
+    version: "2026.10.1.0"
+    sha256: "dd60cfe25f3560ee4878eb864e266303855eb660ada9a3a265bf90624b0f481a"
+    size: 5153407
+    stage: assets
+    target: eztools/AmcacheParser.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the AmcacheParser repository on GitHub, read 2026-11-20; the zip carries no
+      licence file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:24 GMT); version
+      is the FileVersion of AmcacheParser.dll (ProductVersion
+      2026.10.1+4706a080461d9506edbd6327bc58fc558978606d). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_appcompatcacheparser:
+    url: https://download.ericzimmermanstools.com/net/AppCompatCacheParser.zip
+    version: "2026.10.1.0"
+    sha256: "a6705156ad16d33163cad87674b6b4c8cefe68015db711bae153720073262ce9"
+    size: 2261762
+    stage: assets
+    target: eztools/AppCompatCacheParser.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the AppCompatCacheParser repository on GitHub, read 2026-11-20; the zip
+      carries no licence file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:24 GMT); version
+      is the FileVersion of AppCompatCacheParser.dll (ProductVersion
+      2026.10.1+694c0bba98b7a2edc78f8a8fd6975bf94d37cf8c). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_recmd:
+    url: https://download.ericzimmermanstools.com/net/RECmd.zip
+    version: "2026.10.3.0"
+    sha256: "dcdf32f5b75733c5a7cd6d9fc97572c8466b11cdb9cfb4eaa7d56416c6e1dae9"
+    size: 4782654
+    stage: assets
+    target: eztools/RECmd.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the RECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Thu, 29 Oct 2026 15:41:31 GMT); version
+      is the FileVersion of RECmd/RECmd.dll (ProductVersion
+      2026.10.3+8d1955910964209500b6f74f169e3e52554838d7). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_sbecmd:
+    url: https://download.ericzimmermanstools.com/net/SBECmd.zip
+    version: "2026.10.3.0"
+    sha256: "aeb664b7416b2d527ba2b8b9df219d800e66e5234787b35f07864360a261b841"
+    size: 3240627
+    stage: assets
+    target: eztools/SBECmd.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      No licence published: SBECmd has no public repository and the download site states no terms
+      (checked 2026-11-20); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Thu, 29 Oct 2026 15:41:36 GMT); version
+      is the FileVersion of SBECmd.dll (ProductVersion
+      2026.10.3+12fdc440958ecea41751f7ce44fd3101b406d0e7). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  eztools_bstrings:
+    url: https://download.ericzimmermanstools.com/net/bstrings.zip
+    version: "2026.10.1.0"
+    sha256: "001ef4030a223e74a6927459084079050f978baa1a97199c288047b93d225c77"
+    size: 1528684
+    stage: assets
+    target: eztools/bstrings.zip
+    profiles: [eztools]
+    verify: sha256
+    license: >-
+      MIT (LICENSE of the bstrings repository on GitHub, read 2026-11-20; the zip carries no licence
+      file); user-fetched, never baked
+    notes: >-
+      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:25 GMT); version
+      is the FileVersion of bstrings.dll (ProductVersion
+      2026.10.1+ea48d9f1605c0fbbf8f63b24e1aef668d325f57a). The URL is not versioned: the hash
+      changes with each upstream release, so a changed hash means re-download, re-read the version
+      and re-pin, never just accept the new file.
+  # Autopsy (task 4.9, optional, profile feature autopsy). Java 17 per its Running_Linux_OSX.md.
+  autopsy_zip:
+    # yamllint disable-line rule:line-length
+    url: https://github.com/sleuthkit/autopsy/releases/download/autopsy-4.22.1/autopsy-4.22.1_v2.zip
+    version: "4.22.1"
+    sha256: "31e9c6df3111feeef1a734dad4c140eec81abb8788b5e3c988c0bf36b04f20a2"
+    size: 1276604697
+    stage: assets
+    target: autopsy/autopsy-4.22.1.zip
+    profiles: [autopsy]
+    verify: sha256
+    license: "Apache-2.0 (bundled third-party parts carry their own licences)"
+    notes: >-
+      Autopsy 4.22.1, not 4.23.1: 4.23.1 needs The Sleuth Kit Java 4.15.0, which was released
+      only as source (decision log 2026-11-20). The release's zip is autopsy-4.22.1_v2.zip
+      (autopsy-4.22.1.zip returns 404) and is staged as autopsy-4.22.1.zip; it unpacks to
+      autopsy-4.22.1/. Downloaded 2026-11-20;
+      gpg verified autopsy-4.22.1_v2.zip.asc with The Sleuth Kit release key 0917 A7EE 58A9 308B
+      13D3 9633 38AD 602E C745 4C8B, the fingerprint of https://www.sleuthkit.org/carrier.asc. Its
+      unix_setup.sh sets TSK_VERSION=4.14.0 and Running_Linux_OSX.md names Java 17.
+  sleuthkit_java_deb:
+    # yamllint disable-line rule:line-length
+    url: https://github.com/sleuthkit/sleuthkit/releases/download/sleuthkit-4.14.0/sleuthkit-java_4.14.0-1_amd64.deb
+    version: "4.14.0-1"
+    sha256: "c4c42482a0b37453a4b6b14e203e717c133c54e317b548a32a54b4f562d1a7f8"
+    size: 16170256
+    stage: assets
+    target: autopsy/sleuthkit-java_4.14.0-1_amd64.deb
+    profiles: [autopsy]
+    verify: sha256
+    license: "CPL-1.0 (debian/copyright in the .deb); The Sleuth Kit's other parts are IPL-1.0, Apache-2.0 and GPL-2.0"
+    notes: >-
+      The Sleuth Kit Java bindings that Autopsy 4.22.1's unix_setup.sh asks for (sleuthkit-4.14.0.jar
+      in /usr/share/java; Depends: openjdk-17-jre). The release publishes no signature or checksum
+      for this .deb (its tarball and win32 zip have .asc files; GitHub records no digest), so the
+      SHA-256 is from two downloads on 2026-11-20 with identical hashes, and the size equals the
+      release API's.
+  # SIFT (task 6.5, optional, install_sift). Cast installs teamdfir/sift-saltstack at build time.
+  cast_deb:
+    url: https://github.com/ekristen/cast/releases/download/v1.0.13/cast-v1.0.13-linux-amd64.deb
+    version: "1.0.13"
+    sha256: "0353ea641f09632c0cb2e141c3b882f207dbe534bfa512d726ced4fff6d435d0"
+    size: 20753188
+    stage: image
+    target: null
+    profiles: [image]
+    verify: sha256
+    license: >-
+      MIT (LICENSE at v1.0.13, read 2026-11-20); a static Go binary whose dependencies' notices are
+      not in the .deb; only installed when install_sift=true
+    notes: >-
+      Downloaded 2026-11-15; hash matches the release's checksums.txt. Newest v1.0.x found by
+      probing release asset URLs (the release page was not reachable); verify it is still the
+      latest.

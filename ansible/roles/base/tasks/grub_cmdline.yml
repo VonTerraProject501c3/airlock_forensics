@@ -1,0 +1,44 @@
+# Control (applies 3.3, 3.4 and 3A.1; owned here because the base role owns the boot
+# loader): the kernel command line from airlock_kernel_cmdline, root by UUID, a visible
+# boot menu, and os-prober off so update-grub never opens an attached disk.
+# Runs before harden_storage in the first play of site.yml: harden_storage's kernel_cmdline.yml
+# checks the file written here (tests/unit/test_site_order.py runs both in that order).
+# update-grub runs from the "Base update grub" handler at the end of the play.
+# Skipped for the live ISO (airlock_target=live): live/build.sh puts the same entries on the
+# live kernel command line.
+# Tests: tests/unit/test_base_role.py (every entry rendered), tests/unit/test_site_order.py,
+# tests/goss/base.yaml (kernel-cmdline).
+
+- name: Check the kernel command line entries (3A.1)
+  ansible.builtin.assert:
+    that:
+      - airlock_kernel_cmdline | length > 0
+      - airlock_kernel_cmdline | select('match', '^[A-Za-z0-9_.,:=/+-]+$') | list | length == airlock_kernel_cmdline | length
+    fail_msg: airlock_kernel_cmdline in group_vars/all/main.yml must be a list of single words without quotes or spaces.
+    quiet: true
+
+- name: Make the grub settings folder (1.9)
+  ansible.builtin.file:
+    path: "{{ base_grub_defaults_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the VM test hook for the boot menu (1.11)
+  ansible.builtin.copy:
+    src: 06_airlock_vm_test
+    dest: "{{ base_grub_scripts_dir }}/06_airlock_vm_test"
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Base update grub
+
+- name: Write the AIRLOCK grub settings (1.9, 3A.1)
+  ansible.builtin.template:
+    src: 90-airlock.cfg.j2
+    dest: "{{ base_grub_defaults_dir }}/90-airlock.cfg"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Base update grub

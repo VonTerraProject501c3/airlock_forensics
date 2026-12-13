@@ -1,0 +1,16 @@
+# Control 3.5: NetworkManager, systemd-networkd, systemd-resolved, systemd-timesyncd, and wpa_supplicant are
+# masked, so nothing configures an interface, runs DHCP, resolves names, or syncs time over the network.
+# A masked unit that is still running loses its watchdog channel at the next daemon-reload, and
+# systemd kills systemd-resolved and systemd-networkd 3 minutes later. So in the image phase the
+# masks are written only by the final hardening play, after the tool roles' downloads.
+# Test: tests/goss/network.yaml (each unit linked to /dev/null, not running; no default route);
+# tests/unit/test_harden_network.py (deferred in the image phase).
+- name: Network services | Mask network services
+  ansible.builtin.file:
+    src: /dev/null
+    dest: "/etc/systemd/system/{{ item }}"
+    state: link
+    force: true
+  notify: Harden network | Reload systemd
+  loop: "{{ harden_network_service_masked_units }}"
+  when: airlock_phase != 'image' or airlock_hardening_final | bool

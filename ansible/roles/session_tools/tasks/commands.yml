@@ -1,0 +1,23 @@
+# Task 4.10: every file in files/bin (forensic-session-start, evidence-unlock-output,
+# evidence-mount, evidence-hash, evidence-triage, and the commands other packages drop there)
+# installed to /usr/local/bin, root-owned, mode 0755. No network toggle is shipped.
+# Test: tests/goss/session_tools.yaml (commands); tests/functional/test_session_role.sh.
+# One copy per file: a remote_src directory copy keeps each source file's mode (its mode
+# applies to the destination folder only), and /usr/local/bin is not AIRLOCK's to recurse.
+- name: Find the AIRLOCK commands (4.10)
+  ansible.builtin.find:
+    paths: "{{ role_path }}/files/bin"
+    file_type: file
+  register: session_tools_commands
+
+- name: Install the AIRLOCK commands (4.10)
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    remote_src: true
+    dest: "{{ session_tools_bin_dir }}/{{ item.path | basename }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ session_tools_commands.files | sort(attribute='path') }}"
+  loop_control:
+    label: "{{ item.path | basename }}"

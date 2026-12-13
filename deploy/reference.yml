@@ -1,0 +1,37 @@
+---
+# Reference deployment (task 4H.10; format: docs/dev/contract.md section 6a, deploy/README.md).
+#
+#   sudo ./make-usb.sh --deploy deploy/reference.yml
+#
+# For a 256 GB or larger USB drive used on a workstation with a graphics card of 8 GB and
+# 64 GB of memory: the models up to tier2 (the largest that fits wholly on an 8 GB card), every
+# hash set including NSRL, the proprietary graphics driver add-on, and a 100 GiB ASSETS
+# partition to hold them. Copy this file and change it; a key that is not listed in the
+# contract is refused.
+schema: 1
+name: reference
+description: "256 GB or larger drive; workstation with an 8 GB graphics card and 64 GB of memory"
+
+# Start from this shipped profile (ansible/group_vars/all/profiles.yml) ...
+profile: full
+# ... and change only these features.
+features:
+  ai_tiers: [tier0, tier1, tier2]
+  nvidia_proprietary: true
+
+drive:
+  # Refuse a drive smaller than this (GB, as printed on the drive).
+  min_size_gb: 256
+  # The least ASSETS size on the drive (GiB). ASSETS is always sized for what is staged plus
+  # spare room; this leaves extra for hash sets added later.
+  assets_gib: 100
+  # Spare space the drive must have beyond the image (GB).
+  headroom_gb: 8
+  # archive_gib: 0     # a new ARCHIVE partition of this many GiB at the end of the drive
+  # keep_archive: false  # keep the ARCHIVE partition the drive already has
+
+# Offered as the defaults when a case is opened on the drive. Leave empty to be asked.
+case_defaults:
+  examiner: ""
+  agency: ""
+  case_id_prefix: ""

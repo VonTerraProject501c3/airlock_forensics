@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK describe more pictures
+Comment=Have the local AI describe cleared pictures that a finished run left for later
+Exec=gnome-terminal --wait -- bash -c "sudo /usr/local/bin/forensic-analyze --describe-more; read -r -p 'Press Enter to close this window. ' _"
+Icon=utilities-terminal
+Terminal=false
+Categories=System;

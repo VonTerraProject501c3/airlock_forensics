@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK ask the database
+Comment=Ask questions about the newest run; the local model writes a read-only query and shows the rows
+Exec=gnome-terminal --wait -- sudo /usr/local/bin/forensic-askdb --no-wait --pause-on-error
+Icon=system-search
+Terminal=false
+Categories=System;

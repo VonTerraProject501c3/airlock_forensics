@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK start here
+Comment=Open the guide at its Start-here page: your first analysis, step by step, in a window that has no network
+Exec=gnome-terminal --wait -- sudo /usr/local/bin/forensic-view --guide --pause-on-error
+Icon=help-contents
+Terminal=false
+Categories=System;

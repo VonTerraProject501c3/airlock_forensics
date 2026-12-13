@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK help
+Comment=Ask how to use AIRLOCK; answers come only from the guides on this drive, with the section they used
+Exec=gnome-terminal --wait -- sudo /usr/local/bin/airlock-help
+Icon=help-browser
+Terminal=false
+Categories=System;

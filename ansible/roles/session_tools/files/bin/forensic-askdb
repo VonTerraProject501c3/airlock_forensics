@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""forensic-askdb: see airlock_ai.askdb_window (docs/commands.md)."""
+
+import os
+import sys
+
+sys.path.insert(0, os.environ.get("AIRLOCK_PYLIB", "/opt/airlock/lib/python"))
+from airlock_ai.askdb_window import main
+
+raise SystemExit(main())

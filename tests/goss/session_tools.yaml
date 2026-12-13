@@ -1,0 +1,264 @@
+# session_tools role checks (tasks 4.10, 4.11, 4.15, 4F.6, 3A.3, 3A.9, 2B.14). Run inside the
+# booted image by tests/run-qemu-tests.sh (goss validate, guest network off). Each check names
+# the task it proves.
+
+file:
+  # 4.10: the session helpers are installed, root-owned, executable.
+  /usr/local/bin/forensic-session-start:
+    exists: true
+    filetype: file
+    owner: root
+    mode: "0755"
+  /usr/local/bin/evidence-unlock-output:
+    exists: true
+    filetype: file
+    owner: root
+    mode: "0755"
+  /usr/local/bin/evidence-mount:
+    exists: true
+    filetype: file
+    owner: root
+    mode: "0755"
+  /usr/local/bin/evidence-hash:
+    exists: true
+    filetype: file
+    owner: root
+    mode: "0755"
+  /usr/local/bin/evidence-triage:
+    exists: true
+    filetype: file
+    owner: root
+    mode: "0755"
+  # 4.10: the Python packages and the bash log library.
+  /opt/airlock/lib/python/airlock_session/start.py:
+    exists: true
+    owner: root
+    mode: "0644"
+  /opt/airlock/lib/python/airlock_common/sessionlog.py:
+    exists: true
+    owner: root
+  /opt/airlock/lib/airlock-log.sh:
+    exists: true
+    owner: root
+    mode: "0644"
+  # 4.10, 4.11: config, state, and session log folders.
+  /etc/airlock:
+    exists: true
+    filetype: directory
+    owner: root
+    mode: "0755"
+  /opt/airlock/lib/python:
+    exists: true
+    filetype: directory
+    owner: root
+    mode: "0755"
+  /var/lib/airlock:
+    exists: true
+    filetype: directory
+    owner: root
+    mode: "0750"
+  /var/log/forensic-session:
+    exists: true
+    filetype: directory
+    owner: root
+    group: adm
+    mode: "2750"
+  # 4F.6: the image age limit (and output paths) the helpers read.
+  /etc/airlock/airlock.conf.json:
+    exists: true
+    owner: root
+    mode: "0644"
+    contents:
+      - '/"image_max_age_days": 90/'
+      - '/"mount_base": "\/mnt\/airlock"/'
+  # 2B.5 support: the playbook copy that offline provisioning runs.
+  /opt/airlock/repo/ansible/site.yml:
+    exists: true
+  /opt/airlock/repo/tests/goss/session_tools.yaml:
+    exists: true
+  # 4.10: launchers, and a terminal running forensic-session-start at login.
+  /usr/share/applications/airlock-session-start.desktop:
+    exists: true
+    mode: "0644"
+  /usr/share/applications/airlock-forensic-analyze.desktop:
+    exists: true
+    mode: "0644"
+  # 4H.2: the report and the case database open through forensic-view.
+  /usr/share/applications/airlock-view-report.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-view --pause-on-error/"
+  # 4J.4: the results page opens through forensic-view.
+  /usr/share/applications/airlock-results.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-view --home --pause-on-error/"
+  # 4K.7: closing a case is a menu entry, not a typed command.
+  /usr/share/applications/airlock-close-case.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-analyze --close-case/"
+  # 4K.8: a run's clock is corrected from the menu, not a typed command.
+  /usr/share/applications/airlock-clock-correction.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-analyze --clock-correction;/"
+  # 4M.7: more pictures are described from the menu, not a typed command.
+  /usr/share/applications/airlock-describe-more.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-analyze --describe-more;/"
+  # 4N.11: sampled videos are screened in full from the menu, not a typed command.
+  /usr/share/applications/airlock-video-more.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-analyze --video-more;/"
+  # 4I.27: the review page opens through forensic-view.
+  /usr/share/applications/airlock-review.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-view --review --pause-on-error/"
+  /usr/share/applications/airlock-view-database.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-view --database --pause-on-error/"
+  # 4H.13: the "ask the database" window for the newest run.
+  /usr/share/applications/airlock-ask-database.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-askdb --no-wait --pause-on-error/"
+  # 4I.9: the Start-here guide, reopened from the menu and the dock.
+  /usr/share/applications/airlock-start-here.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-view --guide --pause-on-error/"
+  # 4I.20: the help chat, answered only from the guides.
+  /usr/share/applications/airlock-help.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/airlock-help/"
+  # 4I.6: airlock-check, the one-command check of a new PC's graphics and local AI.
+  /usr/share/applications/airlock-check.desktop:
+    exists: true
+    mode: "0644"
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/airlock-check --pause-at-end/"
+  /home/analyst/.config/autostart/airlock-session-start.desktop:
+    exists: true
+    owner: analyst
+    contents:
+      - "/sudo \\/usr\\/local\\/bin\\/forensic-session-start --pause-at-end/"
+
+user:
+  # 3A.9: parsers run as this user: system account, no login shell, no home folder.
+  airlock-parse:
+    exists: true
+    home: /nonexistent
+    shell: /usr/sbin/nologin
+
+package:
+  # 4.15: hwclock lives in util-linux-extra on Ubuntu 24.04.
+  util-linux-extra:
+    installed: true
+  rfkill:
+    installed: true
+  whiptail:
+    installed: true
+  # 3A.3: sfdisk lists partitions read-only; ntfs-3g mounts NTFS read-only.
+  fdisk:
+    installed: true
+  ntfs-3g:
+    installed: true
+  # 4H.2: the viewers forensic-view starts.
+  epiphany-browser:
+    installed: true
+  sqlitebrowser:
+    installed: true
+
+command:
+  # 4.10: every helper starts and shows its help.
+  session-helpers-help:
+    exec: >-
+      sh -c 'for c in forensic-session-start evidence-unlock-output evidence-mount
+      evidence-hash evidence-triage; do "$c" --help >/dev/null || exit 1; done'
+    timeout: 120000
+    exit-status: 0
+  # 4.10, 4C.1, 4B, 4E: every installed command (all of files/bin) starts and shows its help.
+  all-commands-help:
+    exec: >-
+      sh -c 'for c in ai-benchmark ai-probe ai-selftest airlock-check airlock-help evidence-describe evidence-hash evidence-mount evidence-report
+      evidence-screen evidence-triage evidence-triage-hash evidence-unlock-output
+      forensic-analyze forensic-askdb forensic-escalate forensic-import forensic-provision
+      forensic-session-start forensic-view; do test -x "/usr/local/bin/$c" && "$c" --help >/dev/null
+      || exit 1; done'
+    timeout: 120000
+    exit-status: 0
+  # 4H.2: a viewer started by forensic-view sees no network device but loopback, in a
+  # network namespace of its own, so no address can load in it.
+  viewer-has-no-network:
+    exec: forensic-view --self-test
+    timeout: 60000
+    exit-status: 0
+    stdout:
+      - "/^forensic-view: ok: the viewer runs with no network device but loopback/"
+  # 4H.2: forensic-view opens files only; an address is refused before any viewer starts.
+  viewer-refuses-addresses:
+    exec: >-
+      sh -c 'for a in http://127.0.0.1/ https://example.invalid/x file:///etc/passwd
+      about:blank; do if forensic-view "$a" >/dev/null 2>&1; then echo "opened $a"; exit 1; fi;
+      done; forensic-view /etc/passwd >/dev/null 2>&1 && exit 1; echo refused'
+    timeout: 60000
+    exit-status: 0
+    stdout:
+      - "/^refused$/"
+  # 4H.2: both viewers are present and take the options forensic-view gives them.
+  viewer-options:
+    exec: >-
+      sh -c 'epiphany --help-all 2>&1 | grep -q -- --private-instance &&
+      QT_QPA_PLATFORM=offscreen sqlitebrowser --help 2>&1 | grep -q -- --read-only && echo ok'
+    timeout: 60000
+    exit-status: 0
+    stdout:
+      - "/^ok$/"
+  # 4F.5: the report cites known limitations from the on-drive repo copy.
+  known-limitations-on-drive:
+    exec: test -s /opt/airlock/repo/docs/known-limitations.md
+    exit-status: 0
+  # 4I.21: the analyst's guide, the help chat's source, is on the drive.
+  guide-on-drive:
+    exec: test -s /opt/airlock/repo/docs/guide/README.md -a -s /opt/airlock/repo/docs/guide/06-when-something-fails.md
+    exit-status: 0
+  # 4.10: no network toggle exists on the image.
+  no-network-toggle:
+    exec: >-
+      sh -c 'ls /usr/local/bin /usr/local/sbin | grep -Ei "net(work)?[-_]?(on|up|enable)"'
+    exit-status: 1
+  # 4.10: the parser user cannot log in and has no home folder on disk.
+  airlock-parse-no-home:
+    exec: "test ! -e /home/airlock-parse"
+    exit-status: 0
+  # 4.11: evidence-hash appends to the session log (a small file in /etc is hashed). Not
+  # 'tail -n 1': goss runs checks in parallel and another one may log after it.
+  evidence-hash-logs:
+    exec: >-
+      sh -c 'evidence-hash --json /etc/airlock/airlock.conf.json >/dev/null &&
+      grep "\"event\":\"evidence_hash\"" /var/log/forensic-session/current.log |
+      grep -q "airlock.conf.json"'
+    timeout: 120000
+    exit-status: 0
+  # 3A.3: evidence-mount refuses a block device (drives are never mounted).
+  evidence-mount-refuses-devices:
+    exec: "sh -c 'evidence-mount \"$(findmnt -no SOURCE /)\"; test $? -eq 1'"
+    timeout: 120000
+    exit-status: 0

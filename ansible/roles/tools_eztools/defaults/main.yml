@@ -1,0 +1,38 @@
+# tools_eztools: Eric Zimmerman's tools on the .NET 10 runtime (task 4.4).
+# Image phase: Ubuntu's dotnet-runtime-10.0 from the dated snapshot (apt_snapshot), like every
+# other package; the EZ Tools builds target net10.0 since the publisher dropped its .NET 9 builds
+# (decision log 2026-11-20). No apt source is added to the image.
+# Provision phase (offline): each tool zip staged on ASSETS by the host fetcher is checked
+# against its pin and unpacked into /opt/eztools/<Tool>/, with a wrapper /usr/local/bin/<Tool>.
+# Controls and tests are listed in docs/controls.md (section "Forensic tools").
+
+tools_eztools_dotnet_packages:
+  - dotnet-runtime-10.0
+tools_eztools_dotnet_major: "10"
+tools_eztools_dotnet_bin: /usr/bin/dotnet
+# unzip is what ansible.builtin.unarchive uses for .zip files.
+tools_eztools_packages:
+  - unzip
+
+tools_eztools_prefix: /opt/eztools
+# Owner of everything the role installs; unit tests run the role as an ordinary user.
+tools_eztools_owner: root
+tools_eztools_group: root
+tools_eztools_bin_dir: /usr/local/bin
+# Every tool the plan names (4.4), with its pins.yml entry (stage: assets).
+tools_eztools_tools:
+  - {name: MFTECmd, pin: eztools_mftecmd}
+  - {name: RBCmd, pin: eztools_rbcmd}
+  - {name: LECmd, pin: eztools_lecmd}
+  - {name: JLECmd, pin: eztools_jlecmd}
+  - {name: PECmd, pin: eztools_pecmd}
+  - {name: EvtxECmd, pin: eztools_evtxecmd}
+  - {name: AmcacheParser, pin: eztools_amcacheparser}
+  - {name: AppCompatCacheParser, pin: eztools_appcompatcacheparser}
+  - {name: RECmd, pin: eztools_recmd}
+  - {name: SBECmd, pin: eztools_sbecmd}
+  - {name: bstrings, pin: eztools_bstrings}
+
+# Which staged features to install at provisioning: only forensic-provision's schema-checked
+# airlock_profile_features (empty in the image phase). The role never reads ASSETS/profile.json.
+tools_eztools_features: "{{ airlock_profile_features | default({}) }}"

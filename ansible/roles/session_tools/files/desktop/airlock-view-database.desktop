@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK case database
+Comment=Open the newest run's case database read-only in a window that has no network
+Exec=gnome-terminal --wait -- sudo /usr/local/bin/forensic-view --database --pause-on-error
+Icon=x-office-spreadsheet
+Terminal=false
+Categories=System;

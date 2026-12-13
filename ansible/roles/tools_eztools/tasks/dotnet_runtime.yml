@@ -1,0 +1,31 @@
+# Control 4.4: the .NET 10 runtime (Ubuntu's dotnet-runtime-10.0, from the dated snapshot like
+# every other package) is installed during the image build. Provisioning (offline) only checks
+# it is there. No apt source is added.
+# Test: tests/goss/tools.yaml (dotnet-runtime-10.0, eztools-dotnet: dotnet --list-runtimes
+# shows Microsoft.NETCore.App 10.); tests/unit/test_tools_eztools.py.
+- name: Dotnet | Install the .NET 10 runtime from the Ubuntu archive (4.4)
+  ansible.builtin.apt:
+    name: "{{ tools_eztools_dotnet_packages }}"
+    state: present
+  when: airlock_phase == 'image'
+
+- name: Dotnet | Install unzip for the tool zips (4.4)
+  ansible.builtin.apt:
+    name: "{{ tools_eztools_packages }}"
+    state: present
+  when: tools_eztools_packages | length > 0
+
+- name: Dotnet | List the installed runtimes (4.4)
+  ansible.builtin.command:
+    argv: ["{{ tools_eztools_dotnet_bin }}", --list-runtimes]
+  register: tools_eztools_runtimes
+  changed_when: false
+
+- name: Dotnet | Check the .NET runtime the tools need is installed (4.4)
+  ansible.builtin.assert:
+    that:
+      - ("Microsoft.NETCore.App " ~ tools_eztools_dotnet_major ~ ".") in tools_eztools_runtimes.stdout
+    fail_msg: >-
+      dotnet does not list a Microsoft.NETCore.App {{ tools_eztools_dotnet_major }}.x runtime.
+      Rebuild the image.
+    quiet: true

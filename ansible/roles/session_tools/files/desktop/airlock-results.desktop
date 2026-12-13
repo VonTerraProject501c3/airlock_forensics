@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK results
+Comment=Open the newest run's results page: the report, the review page, the results files and the steps, in a window that has no network
+Exec=gnome-terminal --wait -- sudo /usr/local/bin/forensic-view --home --pause-on-error
+Icon=folder-documents
+Terminal=false
+Categories=System;

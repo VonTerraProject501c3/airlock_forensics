@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK report
+Comment=Open the newest run's report in a window that has no network
+Exec=gnome-terminal --wait -- sudo /usr/local/bin/forensic-view --pause-on-error
+Icon=text-html
+Terminal=false
+Categories=System;

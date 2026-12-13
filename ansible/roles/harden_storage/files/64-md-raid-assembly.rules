@@ -1,0 +1,5 @@
+# AIRLOCK control 3A.2: masks mdadm's /usr/lib/udev/rules.d/64-md-raid-assembly.rules, which runs
+# "mdadm --incremental" on every block device that carries a RAID superblock. A file of the same
+# name here takes its place, in the running system and (copied by mdadm's initramfs hook) in the
+# initramfs. Arrays can still be assembled by hand, read-only: mdadm --assemble --readonly.
+# Test: tests/goss/storage.yaml; tests/vm/test_storage_untouched.sh

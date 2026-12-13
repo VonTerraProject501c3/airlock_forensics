@@ -1,0 +1,132 @@
+{
+  "note": "Public reference sets with published ground truth (task 4F.2). Fetched on the host by validation/reference/fetch.sh, never on the AIRLOCK drive. sha256 null = not pinned yet: cfreds-archive.nist.gov was not reachable from the authoring environment on 2026-11-15, so the three CFReDS sets have no hash or size and their URLs are the publisher's addresses as documented, not yet checked. The two Digital Corpora sets were downloaded from the publisher's S3 bucket and hashed on 2026-11-15 (see url_checked). A person with access runs 'fetch.sh --record --only ID' once, checks the publisher's page, and commits the recorded hash. scoring_truth names the file validation/run.sh scores against; it is written by hand from the published ground truth (format: docs/validation.md).",
+  "schema": 1,
+  "sets": [
+    {
+      "archive": "bz2",
+      "classes": [
+        "live_files",
+        "deleted_files",
+        "timestamps"
+      ],
+      "description": "NIST CFReDS deleted file recovery test image: a small NTFS file system with files deleted in a known order.",
+      "fs_type": "ntfs",
+      "ground_truth": {
+        "format": "per-image table of deleted files (name, size, MD5) on the publisher's page",
+        "published": "https://cfreds-archive.nist.gov/dfr-test-images.html",
+        "scoring_truth": "validation/reference/truth/cfreds-dfr-01-ntfs.json"
+      },
+      "hash_recorded": {
+        "by": "fetch.sh --record; a second download on the same day gave the same SHA-256. The CFReDS pages list no hash for these images, so a person still compares them with the publisher if one appears",
+        "date": "2026-11-19"
+      },
+      "id": "cfreds-dfr-01-ntfs",
+      "image_name": "dfr-01-ntfs.dd",
+      "license": "US Government work (NIST), public",
+      "publisher": "NIST CFReDS",
+      "sha256": "9625d8946bc7712953d0ca7e73e4eaeff26381006951d3f7603d1797b50d19e0",
+      "size": 2257102,
+      "url": "https://cfreds-archive.nist.gov/dfr-images/dfr-01-ntfs.dd.bz2",
+      "url_checked": "reachable 2026-11-19",
+      "verify": "sha256"
+    },
+    {
+      "archive": "bz2",
+      "classes": [
+        "deleted_files"
+      ],
+      "description": "NIST CFReDS deleted file recovery test image: NTFS with fragmented deleted files.",
+      "fs_type": "ntfs",
+      "ground_truth": {
+        "format": "per-image table of deleted files (name, size, MD5) on the publisher's page",
+        "published": "https://cfreds-archive.nist.gov/dfr-test-images.html",
+        "scoring_truth": "validation/reference/truth/cfreds-dfr-02-ntfs.json"
+      },
+      "hash_recorded": {
+        "by": "fetch.sh --record; a second download on the same day gave the same SHA-256. The CFReDS pages list no hash for these images, so a person still compares them with the publisher if one appears",
+        "date": "2026-11-19"
+      },
+      "id": "cfreds-dfr-02-ntfs",
+      "image_name": "dfr-02-ntfs.dd",
+      "license": "US Government work (NIST), public",
+      "publisher": "NIST CFReDS",
+      "sha256": "18ff23026ad7ed8fe6d93eca00200b0ede031c6ee4e760f52e62aee397d87844",
+      "size": 2254407,
+      "url": "https://cfreds-archive.nist.gov/dfr-images/dfr-02-ntfs.dd.bz2",
+      "url_checked": "reachable 2026-11-19",
+      "verify": "sha256"
+    },
+    {
+      "archive": "bz2",
+      "classes": [
+        "carving"
+      ],
+      "description": "NIST CFReDS graphic file carving test image: picture files laid out in unallocated space with no file system metadata.",
+      "fs_type": "unknown",
+      "ground_truth": {
+        "format": "list of embedded files with offsets and hashes on the publisher's page",
+        "published": "https://cfreds-archive.nist.gov/FileCarving/index.html",
+        "scoring_truth": "validation/reference/truth/cfreds-fc-graphic-l0.json"
+      },
+      "hash_recorded": {
+        "by": "fetch.sh --record; a second download on the same day gave the same SHA-256. The CFReDS pages list no hash for these images, so a person still compares them with the publisher if one appears",
+        "date": "2026-11-19"
+      },
+      "id": "cfreds-fc-graphic-l0",
+      "image_name": "L0_Graphic.dd",
+      "license": "US Government work (NIST), public",
+      "publisher": "NIST CFReDS",
+      "sha256": "939ae4cf939937783786c7e20ffb084401c151f38933c3f7f1b3ceceb0a46a35",
+      "size": 26568510,
+      "url": "https://cfreds-archive.nist.gov/FileCarving/Images/L0_Graphic.dd.bz2",
+      "url_checked": "reachable 2026-11-19",
+      "verify": "sha256"
+    },
+    {
+      "archive": "none",
+      "classes": [
+        "live_files",
+        "deleted_files",
+        "timestamps"
+      ],
+      "description": "Digital Corpora nps-2009-ntfs1, generation 1: a small NTFS image made by a scripted sequence of file operations.",
+      "fs_type": "ntfs",
+      "ground_truth": {
+        "format": "DFXML file listing per generation, published with the set",
+        "published": "https://digitalcorpora.org/corpora/disk-images/",
+        "scoring_truth": "validation/reference/truth/nps-2009-ntfs1-gen1.json"
+      },
+      "id": "nps-2009-ntfs1-gen1",
+      "image_name": "ntfs1-gen1.E01",
+      "license": "Digital Corpora: free for research and education, see the publisher's terms",
+      "publisher": "Digital Corpora",
+      "sha256": "ed26b63cb37350fba5aaf18f8c871515ff787db98bfa1c5d92b179185168dd6e",
+      "size": 9332369,
+      "url": "https://digitalcorpora.s3.amazonaws.com/corpora/drives/nps-2009-ntfs1/ntfs1-gen1.E01",
+      "url_checked": "2026-11-15: downloaded from the publisher's S3 bucket (the origin behind downloads.digitalcorpora.org, which was not reachable from the authoring environment) and hashed; size matches the bucket listing. A person still checks the publisher's page and the ground truth before 4F.2 is closed.",
+      "verify": "sha256"
+    },
+    {
+      "archive": "none",
+      "classes": [
+        "carving"
+      ],
+      "description": "Digital Corpora nps-2009-canon2, generation 6: a FAT camera card with deleted pictures, used for carving tests.",
+      "fs_type": "fat",
+      "ground_truth": {
+        "format": "per-generation file listing published with the set",
+        "published": "https://digitalcorpora.org/corpora/disk-images/",
+        "scoring_truth": "validation/reference/truth/nps-2009-canon2-gen6.json"
+      },
+      "id": "nps-2009-canon2-gen6",
+      "image_name": "nps-2009-canon2-gen6.E01",
+      "license": "Digital Corpora: free for research and education, see the publisher's terms",
+      "publisher": "Digital Corpora",
+      "sha256": "10483722d84e0cefcb693b11dea2d32dbd3ad2f06f8c9656688c8c730fe41579",
+      "size": 31144390,
+      "url": "https://digitalcorpora.s3.amazonaws.com/corpora/drives/nps-2009-canon2/nps-2009-canon2-gen6.E01",
+      "url_checked": "2026-11-15: the earlier name canon2-gen6.raw does not exist; the publisher's S3 bucket listing for corpora/drives/nps-2009-canon2/ has nps-2009-canon2-gen6.E01 (an E01 image, which validation/run.sh accepts). Downloaded from that bucket and hashed; size matches the listing. A person still checks the publisher's page and the ground truth before 4F.2 is closed.",
+      "verify": "sha256"
+    }
+  ]
+}

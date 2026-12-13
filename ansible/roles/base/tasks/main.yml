@@ -1,0 +1,111 @@
+# Base role: Ubuntu packages, users, clock, locale, kernel and initramfs, desktop, drive
+# layout and mounts, portable boot, first-boot unit, build metadata, and removal of build
+# access. One control per file; each file names its test.
+# Runs twice: during the Packer build (airlock_phase=image) and offline on first boot by
+# forensic-provision (airlock_phase=provision). Steps that need the network or that change
+# the boot loader run in the image phase only.
+
+- name: Boot disk facts
+  ansible.builtin.import_tasks: boot_disk_facts.yml
+  when: airlock_target != 'live'
+
+- name: Apt snapshot (6.1)
+  ansible.builtin.import_tasks: apt_snapshot.yml
+
+- name: No snap packages (5.4 policy)
+  ansible.builtin.import_tasks: apt_no_snap.yml
+
+- name: Base packages (1.5)
+  ansible.builtin.import_tasks: packages.yml
+
+- name: UTC clock (1.5)
+  ansible.builtin.import_tasks: timezone.yml
+
+- name: Locale (1.5)
+  ansible.builtin.import_tasks: locale.yml
+
+- name: Host name and hosts file (1.5)
+  ansible.builtin.import_tasks: hostname.yml
+
+- name: Generic kernel (1.3, 1.12)
+  ansible.builtin.import_tasks: kernel.yml
+
+- name: Initramfs modules (1.3, 1.12)
+  ansible.builtin.import_tasks: initramfs.yml
+
+- name: Mesa graphics stack (1.12)
+  ansible.builtin.import_tasks: mesa.yml
+
+- name: Analyst account (1.2)
+  ansible.builtin.import_tasks: analyst_user.yml
+
+- name: Analyst sudo (1.2)
+  ansible.builtin.import_tasks: analyst_sudo.yml
+
+- name: Desktop (1.8)
+  ansible.builtin.import_tasks: desktop.yml
+
+- name: Desktop autologin (1.2)
+  ansible.builtin.import_tasks: gdm_autologin.yml
+
+# Screen lock off (1.2) is owned by harden_desktop (screen_lock_off.yml, control 5.1),
+# which runs right after this role and again last (decision log 2026-11-15).
+
+# Steps that only fit an installed drive are skipped for the live ISO (airlock_target=live,
+# task 7.2, live/build.sh): it has no AIRLOCK partitions, boots through casper, and gets the
+# kernel command line from live-build. harden_storage skips its grub file check to match.
+
+- name: Drive layout (2B.9, 2B.17)
+  ansible.builtin.import_tasks: partition_layout.yml
+  when: airlock_target != 'live'
+
+- name: ASSETS and OUTPUT mounts (2B.13, 2B.17)
+  ansible.builtin.import_tasks: data_mounts.yml
+  when: airlock_target != 'live'
+
+# Must stay in the base role: harden_storage (next in the first play of site.yml) checks the
+# 90-airlock.cfg written here (tests/unit/test_site_order.py).
+- name: Kernel command line (3.3, 3.4, 3A.1 applied)
+  ansible.builtin.import_tasks: grub_cmdline.yml
+  when: airlock_target != 'live'
+
+- name: USB compatibility boot entry (1.12)
+  ansible.builtin.import_tasks: grub_usb_compat.yml
+  when: airlock_target != 'live'
+
+- name: Portable boot loader (1.9)
+  ansible.builtin.import_tasks: bootloader.yml
+  when: airlock_target != 'live'
+
+- name: Secure Boot chain check (1.13)
+  ansible.builtin.import_tasks: boot_chain.yml
+  when: airlock_target != 'live'
+
+- name: QEMU guest agent for the VM tests (1.11)
+  ansible.builtin.import_tasks: guest_agent.yml
+
+- name: First-boot unit (1.10)
+  ansible.builtin.import_tasks: firstboot.yml
+  when: airlock_target != 'live'
+
+- name: Trusted manifest, its key, and goss baked in (2B.15, 2B.6)
+  ansible.builtin.import_tasks: image_inputs.yml
+  when: airlock_phase == 'image'
+
+- name: Build information (1.5)
+  ansible.builtin.import_tasks: build_info.yml
+
+# The three files below also run alone, at the very end of the build:
+#   ansible-playbook site.yml --tags airlock_finalize -e base_finalize_build=true
+# (packer/scripts/finalize.sh).
+- name: No SSH server (1.2)
+  ansible.builtin.import_tasks: no_ssh_server.yml
+  tags: [airlock_finalize]
+
+- name: Remove build access (1.5)
+  ansible.builtin.import_tasks: build_access.yml
+  tags: [airlock_finalize]
+
+- name: Prepare the image for its first boot (1.10)
+  ansible.builtin.import_tasks: image_finalize.yml
+  tags: [airlock_finalize]

@@ -1,0 +1,63 @@
+# Staging profiles. scripts/gen-manifest.py resolves each to the pins it needs.
+# Feature meanings: docs/dev/contract.md section 6.
+profiles:
+  default:
+    # malwarebazaar is off in every profile (decision log 2026-11-20): the export moved and its
+    # data is for not-for-profit use only. A profile.json can still turn it on.
+    description: "Recommended: AI tiers 0-2, hash sets and signatures, EZ Tools. NSRL stays off-drive."
+    features:
+      ai_tiers: [tier0, tier1, tier2]
+      classifiers: true
+      whisper: true
+      nsrl: false
+      clamav: true
+      yara: true
+      malwarebazaar: false
+      eztools: true
+      autopsy: false
+      sift: false
+      nvidia_proprietary: false
+  minimal:
+    description: "Smallest: EZ Tools, ClamAV, and YARA. No AI models, no NSRL."
+    features:
+      ai_tiers: []
+      classifiers: false
+      whisper: false
+      nsrl: false
+      clamav: true
+      yara: true
+      malwarebazaar: false
+      eztools: true
+      autopsy: false
+      sift: false
+      nvidia_proprietary: false
+  full:
+    description: "Everything: all AI tiers and NSRL on the drive. Needs a 128 GB or larger drive."
+    features:
+      ai_tiers: [tier0, tier1, tier2, tier3, tier4]
+      classifiers: true
+      whisper: true
+      nsrl: true
+      clamav: true
+      yara: true
+      malwarebazaar: false
+      eztools: true
+      autopsy: true
+      sift: false
+      nvidia_proprietary: false
+  ci:
+    # yara: true pulls in the YARA pack; yara_signature_base (about 1.8 MB, pinned) is the real
+    # download CI staging exercises.
+    description: "CI only: the YARA rule packs (small, pinned), no models, no hash sets."
+    features:
+      ai_tiers: []
+      classifiers: false
+      whisper: false
+      nsrl: false
+      clamav: false
+      yara: true
+      malwarebazaar: false
+      eztools: false
+      autopsy: false
+      sift: false
+      nvidia_proprietary: false

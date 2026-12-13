@@ -1,0 +1,84 @@
+# Feature flags and tunables shared by every role. See docs/dev/contract.md.
+airlock_name: AIRLOCK
+airlock_version: "0.1.0-dev"
+
+# image: Packer build on the build host, network available, stage=image pins fetched.
+# provision: first boot on the analyst's PC, offline, stage=assets pins read from ASSETS.
+airlock_phase: image
+# true only in site.yml's last play ("Re-apply hardening last"). Controls that would cut the
+# build's network (masking network services) wait for it in the image phase.
+airlock_hardening_final: false
+
+# drive: the installed USB drive (Packer build, default). live: the amnesic live ISO
+# (live/build.sh, task 7.2); the base role then skips the partition layout, data mounts,
+# boot loader, grub settings and first-boot unit.
+airlock_target: drive
+
+airlock_user: analyst
+airlock_parse_user: airlock-parse
+
+airlock_opt_dir: /opt/airlock
+airlock_pylib_dir: /opt/airlock/lib/python
+airlock_repo_dir: /opt/airlock/repo
+airlock_etc_dir: /etc/airlock
+airlock_state_dir: /var/lib/airlock
+airlock_session_dir: /var/log/forensic-session
+airlock_assets_mount: /srv/airlock/assets
+airlock_output_mount: /srv/airlock/output
+airlock_assets_files: "{{ airlock_assets_mount }}/files"
+
+# Drive layout (docs/dev/contract.md section 3). Labels are fixed; sizes are the default profile.
+airlock_root_label: AIRLOCK_ROOT
+airlock_assets_label: ASSETS
+airlock_output_label: OUTPUT
+esp_size_mib: 512
+# ASSETS in the image; scripts/flash.sh --assets-gib makes it larger on the drive (task 4H.11).
+assets_partition_gib: 20
+# make-usb.sh sizes ASSETS on the drive as the profile's staged files plus this much spare room
+# (for later restaging), when that is more than assets_partition_gib.
+assets_spare_gib: 4
+output_partition_gib: 8
+root_image_gib: 14
+
+# Ubuntu
+ubuntu_release: noble
+desktop_package: ubuntu-desktop-minimal
+# Dated snapshot for apt during the build (task 6.1). Format: YYYYMMDDTHHMMSSZ.
+apt_snapshot: "20261101T000000Z"
+use_apt_snapshot: true
+# Build from the project's archive (scripts/build.sh --mirror DIR; decision log 2026-11-20): the URL
+# the build VM reaches the archive at, or "" to download each pinned file from its own URL. The
+# image-phase downloads (get_url of pinned files, pip of the hashed venvs) read the archive when
+# it is set; SHA-256 checks are the same either way. apt still reads apt_snapshot.
+airlock_mirror_url: ""
+airlock_pip_mirror_args: >-
+  {{ ['--no-index', '--find-links', airlock_mirror_url ~ '/pypi/',
+      '--trusted-host', airlock_mirror_url | urlsplit('hostname')]
+     if airlock_mirror_url else [] }}
+
+# Optional layers (off by default).
+install_autopsy: false
+install_sift: false
+
+# Decision 2.6.3 (project decision, 2026-11-15): tiers 0-2 ship by default, NSRL lives off-drive.
+ai_tiers_on_image: [tier0, tier1, tier2]
+nsrl_on_image: false
+
+# Decision 5.4: snapd is removed (remove | hold).
+snapd_policy: remove
+
+# Session start warns when the image is older than this (task 4F.6).
+image_max_age_days: 90
+
+# Kernel command line hardening (tasks 3.3, 3.4, 3A.1).
+airlock_kernel_cmdline:
+  - noresume
+  - systemd.gpt_auto=0
+  - rd.systemd.gpt_auto=0
+  - rd.lvm=0
+  - rd.md=0
+  - rd.dm=0
+  - rd.luks=0
+  - nodmraid
+  # Task 3.5: new radios start soft-blocked even when rfkill is built into the kernel.
+  - rfkill.default_state=0

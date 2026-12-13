@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK close a case
+Comment=Hash a case's drive in full once more and show it did not change across the case's runs
+Exec=gnome-terminal --wait -- bash -c "sudo /usr/local/bin/forensic-analyze --close-case; read -r -p 'Press Enter to close this window. ' _"
+Icon=utilities-terminal
+Terminal=false
+Categories=System;

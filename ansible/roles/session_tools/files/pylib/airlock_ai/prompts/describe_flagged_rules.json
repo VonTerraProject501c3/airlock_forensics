@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "note": "Output check for describe_flagged (tasks 4H.15, 4M.6; decision log 2026-11-25, 2026-12-06). A reply with an age or graphic word anywhere in it is withheld, never shown. extra_sentences: drop shows the first max_sentences sentences of a reply that passes the word checks; withhold (also when the key is missing) withholds a longer reply. max_chars applies to the text shown. Words are matched whole, case-insensitively; a trailing * matches any ending.",
+  "max_sentences": 2,
+  "extra_sentences": "drop",
+  "max_chars": 320,
+  "age_words": [
+    "adolescen*", "adult*", "age", "aged", "babies", "baby", "boy*", "child*", "elder*",
+    "gentlem*n", "girl*", "grown*", "guy*", "infant*", "juvenile*", "kid*", "lad*", "lass*",
+    "little", "man", "mature", "men", "middle-aged", "minor*", "old", "older", "pre-teen*",
+    "preteen*", "puberty", "pubescen*", "school*", "student*", "teen*", "toddler*",
+    "under-age", "underage", "woman", "women", "y/o", "year", "year-old*", "years", "young*",
+    "youth*", "yr*"
+  ],
+  "graphic_words": [
+    "anal", "anus", "areola*", "breast*", "buttock*", "clitor*", "cock*", "cum*", "dick*",
+    "ejaculat*", "erect*", "genital*", "groin", "labia*", "masturbat*", "nipple*", "orgasm*",
+    "penetrat*", "penis*", "pubic", "pussy", "scrot*", "semen", "sperm", "testic*", "thrust*",
+    "vagin*", "vulva*"
+  ]
+}

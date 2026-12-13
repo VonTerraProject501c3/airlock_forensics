@@ -1,0 +1,109 @@
+# Control 4B.15: optional NVIDIA proprietary driver from Ubuntu's signed, prebuilt
+# linux-modules-nvidia packages, staged on ASSETS by the fetcher and installed offline at first
+# boot. No DKMS build, no MOK enrolment: Canonical signs these modules for Secure Boot. Off by
+# default (tools_ai_nvidia_proprietary=false and profile feature nvidia_proprietary=false); the
+# open drivers stay the default and the image works without it.
+# Test: tests/unit/test_screen_role.py (off by default, offline, no dkms, model server may open the
+# NVIDIA device nodes, by the class names driver 580 registers); verified with staged
+# packages in the QEMU/CI stage.
+- name: NVIDIA | List the packages to install (4B.15)
+  ansible.builtin.set_fact:
+    tools_ai_nvidia_on: >-
+      {{ (tools_ai_nvidia_proprietary | bool or tools_ai_staged.nvidia_proprietary | default(false) | bool)
+         and airlock_phase == 'provision' }}
+
+- name: NVIDIA | Refuse without pinned packages (4B.15)
+  ansible.builtin.assert:
+    that:
+      - tools_ai_nvidia_deb_pins | length > 0
+      - tools_ai_nvidia_deb_pins | map('extract', pins, 'sha256') | select('none') | list | length == 0
+    fail_msg: >-
+      The NVIDIA driver is turned on but tools_ai_nvidia_deb_pins lists no pinned packages.
+      Pin the linux-modules-nvidia packages for this image's kernel and restage.
+    quiet: true
+  when: tools_ai_nvidia_on | bool
+
+- name: NVIDIA | Hash the staged packages (4B.15)
+  ansible.builtin.stat:
+    path: "{{ airlock_assets_files }}/{{ pins[item].target }}"
+    checksum_algorithm: sha256
+    get_checksum: true
+  loop: "{{ tools_ai_nvidia_deb_pins }}"
+  register: tools_ai_nvidia_debs
+  when: tools_ai_nvidia_on | bool
+
+- name: NVIDIA | Check every package is staged and unchanged (4B.15)
+  ansible.builtin.assert:
+    that:
+      - item.stat.exists
+      - item.stat.checksum == pins[item.item].sha256
+    fail_msg: "{{ pins[item.item].target }} is missing or changed on ASSETS. Restage it."
+    quiet: true
+  loop: "{{ tools_ai_nvidia_debs.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: tools_ai_nvidia_on | bool
+
+# The image keeps the build's apt lists, which carry these same versions from the archive: apt
+# would pick the archive copy and fail offline ("Unable to fetch some archives"). With no sources
+# configured for this one command, the staged files are the only candidates and apt has nothing
+# it could download. --no-download is not used: with it, apt hands dpkg relative paths for local
+# files ("Pathname to install is not absolute").
+- name: NVIDIA | Install the signed packages offline (4B.15)
+  ansible.builtin.command:
+    argv: "{{ tools_ai_apt_offline + tools_ai_nvidia_debs_paths }}"
+  vars:
+    tools_ai_apt_offline:
+      - apt-get
+      - -o
+      - Dir::Etc::SourceList=/dev/null
+      - -o
+      - Dir::Etc::SourceParts=/dev/null
+      - install
+      - -y
+      - --no-install-recommends
+    tools_ai_nvidia_debs_paths: >-
+      {{ tools_ai_nvidia_deb_pins | map('extract', pins, 'target')
+         | map('regex_replace', '^', airlock_assets_files ~ '/') | list }}
+  register: tools_ai_nvidia_install
+  changed_when: "'0 newly installed' not in tools_ai_nvidia_install.stdout"
+  when: tools_ai_nvidia_on | bool
+
+# The model server runs with DevicePolicy=closed and only DRM devices allowed. The NVIDIA
+# driver's Vulkan library opens /dev/nvidiactl, /dev/nvidia0 and /dev/nvidia-modeset (major 195,
+# device class `nvidia`), which are not DRM nodes. Driver 580 registers no `nvidia-frontend`
+# class: allowing that name matched nothing, the card was invisible in the service and the model
+# ran on the integrated GPU (task 4I.1). Allowed classes are checked against the names the pinned
+# driver registers (tests/fixtures/nvidia/chrdev-names-580.json).
+- name: NVIDIA | Make the model server's drop-in folder (4B.15)
+  ansible.builtin.file:
+    path: /etc/systemd/system/llama-server.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: tools_ai_nvidia_on | bool
+
+- name: NVIDIA | Let the model server open the NVIDIA device nodes (4B.15)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/llama-server.service.d/nvidia.conf
+    content: |
+      # Managed by the AIRLOCK tools_ai role (task 4B.15, nvidia_proprietary.yml).
+      [Service]
+      DeviceAllow=char-nvidia rw
+      DeviceAllow=char-nvidiactl rw
+      DeviceAllow=char-nvidia-uvm rw
+      DeviceAllow=char-nvidia-caps rw
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Tools AI | Reload systemd
+  when: tools_ai_nvidia_on | bool
+
+- name: NVIDIA | Refuse a DKMS build (4B.15)
+  ansible.builtin.command:
+    argv: [dpkg-query, -W, "-f=${Status}", dkms]
+  register: tools_ai_dkms
+  changed_when: false
+  failed_when: "'install ok installed' in tools_ai_dkms.stdout"
+  when: tools_ai_nvidia_on | bool

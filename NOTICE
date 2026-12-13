@@ -1,0 +1,8 @@
+AIRLOCK (Air-gapped, Isolated, Read-only, Locked-down, Offline Case Kit)
+Copyright 2026 The AIRLOCK contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+https://github.com/VonTerraProject501c3/airlock_forensics
+
+The third-party tools the build installs and the files the fetcher stages are not part of
+this product. They keep their own licences and notices, which are listed in docs/licenses.md.

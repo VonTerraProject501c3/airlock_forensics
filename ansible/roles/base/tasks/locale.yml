@@ -1,0 +1,33 @@
+# Control 1.5: one UTF-8 system locale.
+# Test: tests/goss/base.yaml (locale).
+
+- name: List the generated locales (1.5)
+  ansible.builtin.command:
+    argv: [locale, -a]
+  register: base_locales_present
+  changed_when: false
+  check_mode: false
+
+- name: Generate the system locale when it is missing (1.5)
+  ansible.builtin.command:
+    argv: [locale-gen, "{{ base_locale }}"]
+  when: (base_locale | regex_replace('UTF-8$', 'utf8')) not in base_locales_present.stdout_lines
+  changed_when: true
+
+# On noble /etc/locale.conf is the file, and systemd-tmpfiles makes /etc/default/locale a link
+# to it at every boot (/usr/lib/tmpfiles.d/debian.conf: L+ /etc/default/locale). Writing
+# /etc/default/locale as a file only lasted until the first boot.
+- name: Set the system locale (1.5)
+  ansible.builtin.copy:
+    content: "LANG={{ base_locale }}\n"
+    dest: /etc/locale.conf
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Point /etc/default/locale at it, as systemd-tmpfiles does at boot (1.5)
+  ansible.builtin.file:
+    src: ../locale.conf
+    dest: /etc/default/locale
+    state: link
+    force: true

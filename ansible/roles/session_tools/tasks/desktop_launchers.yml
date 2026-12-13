@@ -1,0 +1,35 @@
+# Task 4.10: menu entries that open a terminal running forensic-session-start or
+# forensic-analyze with sudo (the analyst has passwordless sudo). Task 4H.2: two more that
+# open the newest run's report or case database through forensic-view. Task 4H.13: one that
+# opens the "ask the database" window (forensic-askdb) for the newest run. Task 4I.6: one that
+# runs airlock-check (graphics devices and the local AI on this PC). Task 4I.27: one that opens
+# the review page (forensic-view --review) for the newest run. Task 4I.20: the help chat
+# (airlock-help), answered only from the guides. Task 4I.9: "AIRLOCK start here", which reopens
+# the guide at its Start-here page (forensic-view --guide). Task 4K.7: closing a case. Task 4K.8:
+# correcting a finished run's clock (forensic-analyze --clock-correction with no folder).
+# Task 4M.7: describing more of a finished run's pictures (forensic-analyze --describe-more
+# with no folder). Task 4N.11: screening a finished run's sampled videos in full
+# (forensic-analyze --video-more with no folder).
+# Test: tests/unit/test_session_role.py (desktop-file-validate); tests/goss/session_tools.yaml.
+- name: Install the desktop menu entries (4.10)
+  ansible.builtin.copy:
+    src: "desktop/{{ item }}"
+    dest: "{{ session_tools_applications_dir }}/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - airlock-session-start.desktop
+    - airlock-forensic-analyze.desktop
+    - airlock-view-report.desktop
+    - airlock-view-database.desktop
+    - airlock-ask-database.desktop
+    - airlock-check.desktop
+    - airlock-review.desktop
+    - airlock-help.desktop
+    - airlock-start-here.desktop
+    - airlock-results.desktop
+    - airlock-close-case.desktop
+    - airlock-clock-correction.desktop
+    - airlock-describe-more.desktop
+    - airlock-video-more.desktop

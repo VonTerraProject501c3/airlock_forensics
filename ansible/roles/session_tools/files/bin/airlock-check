@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""airlock-check: see airlock_ai.check (docs/commands.md)."""
+
+import os
+import sys
+
+sys.path.insert(0, os.environ.get("AIRLOCK_PYLIB", "/opt/airlock/lib/python"))
+from airlock_ai.check import main
+
+raise SystemExit(main())

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK correct a run's clock
+Comment=Compare the PC's clock with a trusted clock and record the difference on runs made with it
+Exec=gnome-terminal --wait -- bash -c "sudo /usr/local/bin/forensic-analyze --clock-correction; read -r -p 'Press Enter to close this window. ' _"
+Icon=utilities-terminal
+Terminal=false
+Categories=System;

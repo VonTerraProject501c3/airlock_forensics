@@ -1,0 +1,24 @@
+# Task 4.10: the on-image Python packages (files/pylib) at /opt/airlock/lib/python,
+# byte-compiled when they change. Standard library only.
+# Test: tests/goss/session_tools.yaml (import check); tests/functional/test_session_role.sh.
+# A remote_src directory copy keeps each source file's mode and applies its own mode to the
+# destination folder only (ansible-core 2.16 and later), so the folder is normalised after.
+- name: Install the AIRLOCK Python packages (4.10)
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/pylib/"
+    remote_src: true
+    dest: "{{ session_tools_lib_dir }}/python/"
+    owner: root
+    group: root
+    mode: u=rwX,go=rX
+    directory_mode: "0755"
+  notify: Session tools | Compile Python packages
+
+- name: Make the AIRLOCK Python packages read-only for everyone but root (4.10)
+  ansible.builtin.file:
+    path: "{{ session_tools_lib_dir }}/python"
+    state: directory
+    recurse: true
+    owner: root
+    group: root
+    mode: u=rwX,go=rX

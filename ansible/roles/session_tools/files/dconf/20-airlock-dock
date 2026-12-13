@@ -1,0 +1,6 @@
+# Task 4I.9: AIRLOCK's own entries on the dock, in the order of the work. Files is left off on
+# purpose: an evidence drive is never opened there. The case database (DB Browser, for
+# advanced use) and the report alone (task 4J.4: the results page links it) stay in the menu.
+# Locked, like every AIRLOCK desktop key.
+[org/gnome/shell]
+favorite-apps=['airlock-start-here.desktop', 'airlock-session-start.desktop', 'airlock-forensic-analyze.desktop', 'airlock-results.desktop', 'airlock-review.desktop', 'airlock-ask-database.desktop', 'airlock-help.desktop', 'airlock-check.desktop', 'org.gnome.Terminal.desktop']

@@ -1,0 +1,45 @@
+# Control 4A.2: at provisioning, the staged NSRL RDSv3 Modern minimal zip (pinned release,
+# SHA-256 from NIST's published hash) is extracted, opened read-only to prove it is usable, and
+# its release recorded in nsrl.json and the session log. With nsrl_on_image true it goes to
+# /opt/hashsets/nsrl. Otherwise (the default) it goes to the root file system when that has room
+# for it plus tools_hashsets_nsrl_keep_free_gib (a big drive, whose root grew at first boot),
+# else to the OUTPUT drive (OUTPUT/nsrl) when that is mounted and has room; the step refuses
+# before writing when neither has (decision log 2026-11-21).
+# Test: tests/unit/test_hashsets.py (extract, folder choice, refusal, idempotence, nsrl_path
+# lookup order); tests/unit/test_hashsets_role.py (role run); tests/goss/hashsets.yaml (check).
+- name: NSRL | Find whether the OUTPUT drive is mounted (4A.2)
+  ansible.builtin.command:
+    argv: [findmnt, --noheadings, --output, TARGET, --mountpoint, "{{ airlock_output_mount }}"]
+  register: tools_hashsets_output_mounted
+  changed_when: false
+  failed_when: tools_hashsets_output_mounted.rc not in [0, 1]
+  when:
+    - airlock_phase == 'provision'
+    - tools_hashsets_features.nsrl | default(false) | bool
+    - tools_hashsets_nsrl_pin in tools_hashsets_assets
+    - not (nsrl_on_image | bool)
+    - tools_hashsets_nsrl_output_must_be_mounted | bool
+
+- name: NSRL | Extract the RDS database into the first folder with room (4A.2)
+  ansible.builtin.command:
+    argv: >-
+      {{ [tools_hashsets_python, '-P', '-m', 'airlock_hashsets.build', 'nsrl',
+          '--source', tools_hashsets_assets[tools_hashsets_nsrl_pin].path,
+          '--source-sha256', tools_hashsets_assets[tools_hashsets_nsrl_pin].sha256,
+          '--version', tools_hashsets_assets[tools_hashsets_nsrl_pin].version | default('', true),
+          '--keep-free-gib', tools_hashsets_nsrl_keep_free_gib | string,
+          '--dest', tools_hashsets_nsrl_image_dir]
+         + (['--dest', tools_hashsets_nsrl_output_dir]
+            if not (nsrl_on_image | bool)
+               and (not (tools_hashsets_nsrl_output_must_be_mounted | bool)
+                    or tools_hashsets_output_mounted.rc | default(1) == 0)
+            else []) }}
+  environment:
+    PYTHONPATH: "{{ tools_hashsets_pylib }}"
+    AIRLOCK_SESSION_DIR: "{{ airlock_session_dir }}"
+  register: tools_hashsets_nsrl_out
+  changed_when: tools_hashsets_nsrl_out.rc == 0 and (tools_hashsets_nsrl_out.stdout | from_json).changed
+  when:
+    - airlock_phase == 'provision'
+    - tools_hashsets_features.nsrl | default(false) | bool
+    - tools_hashsets_nsrl_pin in tools_hashsets_assets

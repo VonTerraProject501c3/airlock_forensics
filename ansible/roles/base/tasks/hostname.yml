@@ -1,0 +1,24 @@
+# Control 1.5: a fixed host name and a hosts file that names it and localhost. The autoinstall
+# sets no identity, so the installer left the host name "localhost" and /etc/hosts empty; with
+# no DNS on the built system nothing then resolved "localhost" (sudo warned on every call, and
+# tools that connect to localhost failed).
+# Test: tests/goss/base.yaml (hostname, /etc/hosts, localhost-resolves), tests/unit/test_base_role.py.
+
+- name: Set the host name (1.5)
+  ansible.builtin.copy:
+    content: "{{ base_hostname }}\n"
+    dest: /etc/hostname
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Write the hosts file (1.5)
+  ansible.builtin.copy:
+    content: |
+      127.0.0.1 localhost
+      127.0.1.1 {{ base_hostname }}
+      ::1 localhost ip6-localhost ip6-loopback
+    dest: /etc/hosts
+    owner: root
+    group: root
+    mode: "0644"

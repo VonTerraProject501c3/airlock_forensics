@@ -1,0 +1,18 @@
+# Control 4B.3 (role tools_ai): choose the model tier from this machine's GPU memory at boot.
+[Unit]
+Description=AIRLOCK: choose the local AI model tier from measured GPU memory
+# GPU drivers load from udev coldplug (a large module such as a vendor driver can take seconds);
+# probing before that would see only the integrated GPU or none and pick the wrong tier.
+After=local-fs.target systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=AIRLOCK_PYLIB={{ airlock_pylib_dir }}
+ExecStartPre=-/usr/bin/udevadm settle --timeout=90
+ExecStart=/usr/local/bin/ai-probe --write
+# 3: no model tier staged (AI features stay off); not a boot failure.
+SuccessExitStatus=3
+
+[Install]
+WantedBy=multi-user.target

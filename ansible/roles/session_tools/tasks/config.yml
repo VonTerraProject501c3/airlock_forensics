@@ -1,0 +1,16 @@
+# Tasks 4F.6, 4.10: /etc/airlock/airlock.conf.json with the image age limit (default 90 days),
+# the NSRL path, and the output and mount folders. Sorted keys.
+# Test: tests/functional/test_session_role.sh (content); tests/unit/test_session_helpers.py
+# (load_config); tests/goss/session_tools.yaml.
+- name: Write airlock.conf.json (4F.6)
+  ansible.builtin.copy:
+    # The number is converted here, in the same expression as to_nice_json: ansible-core 2.16 (the
+    # build VM's) turns a templated value in defaults back into a string, so the file held "90".
+    content: >
+      {{ session_tools_config
+         | combine({'image_max_age_days': session_tools_config.image_max_age_days | int})
+         | to_nice_json(sort_keys=true) }}
+    dest: "{{ airlock_etc_dir }}/airlock.conf.json"
+    owner: root
+    group: root
+    mode: "0644"

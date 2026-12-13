@@ -1,0 +1,8 @@
+- name: Session tools | Compile Python packages
+  ansible.builtin.command:
+    argv: [python3, -m, compileall, -q, "{{ session_tools_lib_dir }}/python"]
+  changed_when: true
+
+- name: Session tools | Update dconf database
+  ansible.builtin.command: dconf update
+  changed_when: true

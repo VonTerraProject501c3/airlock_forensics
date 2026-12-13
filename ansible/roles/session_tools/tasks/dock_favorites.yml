@@ -1,0 +1,27 @@
+# Task 4I.9: the dock shows AIRLOCK's entries, starting with "AIRLOCK start here", and not Files.
+# A desktop setting, not a hardening control: it lives here with the menu entries. The dconf
+# profile that makes the system database apply is installed by harden_desktop (play 1); this
+# role only adds a keyfile and its lock, then compiles the database.
+# Test: tests/goss/desktop.yaml (dconf read), tests/unit/test_harden_desktop.py
+- name: Dock | Keyfile and lock directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /etc/dconf/db/local.d
+    - /etc/dconf/db/local.d/locks
+
+- name: Dock | Install dock favourites keyfile and its lock
+  ansible.builtin.copy:
+    src: "dconf/{{ item }}"
+    dest: "/etc/dconf/db/local.d/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - 20-airlock-dock
+    - locks/20-airlock-dock
+  notify: Session tools | Update dconf database

@@ -1,0 +1,38 @@
+# Control 3A.1 / 3A.2: mdadm never assembles a RAID array it finds on an attached disk.
+# rd.md=0 is a dracut option, so mdadm.conf carries "AUTO -all" and the initramfs is rebuilt with it.
+# mdadm's initramfs hook regenerates the initramfs copy without it (no ARRAY line), so an AIRLOCK
+# hook puts it back, and mdadm's udev assembly rule is masked in the system and the initramfs.
+# Test: tests/goss/storage.yaml (mdadm.conf AUTO -all, the initramfs copy, the masked rule);
+# tests/unit/test_harden_storage.py; tests/vm/test_storage_untouched.sh
+- name: RAID | Check for mdadm.conf
+  ansible.builtin.stat:
+    path: "{{ harden_storage_mdadm_conf_path }}"
+  register: harden_storage_mdadm_conf
+
+- name: RAID | No automatic assembly of any array
+  ansible.builtin.lineinfile:
+    path: "{{ harden_storage_mdadm_conf_path }}"
+    regexp: '^AUTO\s'
+    line: "AUTO -all"
+  when: harden_storage_mdadm_conf.stat.exists
+  notify: Harden storage | Rebuild initramfs
+
+- name: RAID | Mask the udev rule that assembles arrays incrementally
+  ansible.builtin.copy:
+    src: 64-md-raid-assembly.rules
+    dest: "{{ harden_storage_udev_rules_dir }}/64-md-raid-assembly.rules"
+    owner: "{{ harden_storage_md_files_owner }}"
+    group: "{{ harden_storage_md_files_group }}"
+    mode: "0644"
+  notify:
+    - Harden storage | Reload udev rules
+    - Harden storage | Rebuild initramfs
+
+- name: RAID | Install the initramfs hook that keeps AUTO -all
+  ansible.builtin.copy:
+    src: airlock-md-noauto
+    dest: "{{ harden_storage_initramfs_hooks_dir }}/airlock-md-noauto"
+    owner: "{{ harden_storage_md_files_owner }}"
+    group: "{{ harden_storage_md_files_group }}"
+    mode: "0755"
+  notify: Harden storage | Rebuild initramfs

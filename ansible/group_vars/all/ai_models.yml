@@ -1,0 +1,48 @@
+# Model tiers (task 4B.4). Each model references a pins.yml key. Tier chosen at boot by ai-probe
+# from measured device-local memory, never from the GPU vendor.
+ai_tiers:
+  tier0:
+    min_vram_gib: 0
+    max_vram_gib: 4
+    cpu_ok: true
+    description: "Under 4 GB or CPU only"
+    model_id: "Huihui-Qwen3-VL-2B-Instruct-abliterated Q4_K_M"
+    models:
+      - {pin: qwen3_vl_2b_abliterated_q4_k_m_gguf, role: model}
+      - {pin: qwen3_vl_2b_abliterated_mmproj_gguf, role: mmproj}
+  tier1:
+    min_vram_gib: 4
+    max_vram_gib: 6
+    cpu_ok: false
+    description: "4 to 6 GB"
+    model_id: "Huihui-Qwen3-VL-4B-Instruct-abliterated Q4_K_M"
+    models:
+      - {pin: qwen3_vl_4b_abliterated_q4_k_m_gguf, role: model}
+      - {pin: qwen3_vl_4b_abliterated_mmproj_gguf, role: mmproj}
+  tier2:
+    min_vram_gib: 6
+    max_vram_gib: 10
+    cpu_ok: false
+    description: "6 to 10 GB"
+    model_id: "Huihui-Qwen3-VL-8B-Instruct-abliterated Q4_K_M"
+    models:
+      - {pin: qwen3_vl_8b_abliterated_q4_k_m_gguf, role: model}
+      - {pin: qwen3_vl_8b_abliterated_mmproj_gguf, role: mmproj}
+  tier3:
+    min_vram_gib: 10
+    max_vram_gib: 20
+    cpu_ok: false
+    description: "10 to 20 GB"
+    model_id: "Huihui-Qwen3-VL-8B-Instruct-abliterated Q8_0"
+    models:
+      - {pin: qwen3_vl_8b_abliterated_q8_0_gguf, role: model}
+      - {pin: qwen3_vl_8b_abliterated_mmproj_gguf, role: mmproj}
+  tier4:
+    min_vram_gib: 20
+    max_vram_gib: null
+    cpu_ok: false
+    description: "20 GB and over"
+    model_id: "Huihui-Qwen3-VL-32B-Instruct-abliterated Q4_K_M"
+    models:
+      - {pin: qwen3_vl_32b_abliterated_q4_k_m_gguf, role: model}
+      - {pin: qwen3_vl_32b_abliterated_mmproj_gguf, role: mmproj}

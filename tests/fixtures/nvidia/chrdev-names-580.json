@@ -1,0 +1,21 @@
+{
+  "driver_version": "580.178.04",
+  "kernel": "7.0.0-42-generic",
+  "method": "strings of the installed modules; the names next to NVRM's 'register_chrdev_region() failed for %s!' message and the other modules' own names. Each is a character device class as it appears in /proc/devices, which systemd's DeviceAllow=char-<name> matches.",
+  "modules": {
+    "nvidia.ko": "f46122a302cc1001d5debde219a1981d33eb7b5cdb7b1b51df34bd7c8dfb5005",
+    "nvidia-modeset.ko": "947e134b4a4641b005cec8a49b9fb7dd1a2ec1f0c16117cc3590f8198677d032",
+    "nvidia-uvm.ko": "cd8d0b2b169b90bb5fac08c595aa7cd068eb80960f8ace8301aeca20ecc26544"
+  },
+  "names": [
+    "nvidia",
+    "nvidia-caps",
+    "nvidia-caps-imex-channels",
+    "nvidia-nvlink",
+    "nvidia-nvswitch",
+    "nvidia-uvm",
+    "nvidiactl"
+  ],
+  "not_registered": ["nvidia-frontend"],
+  "recorded": "2026-11-30, from the modules installed by forensic-provision on the reference drive (lib/modules/7.0.0-42-generic/kernel/nvidia-580/)"
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AIRLOCK screen videos in full
+Comment=Screen videos that a finished run only sampled over their whole length, with transcripts and descriptions
+Exec=gnome-terminal --wait -- bash -c "sudo /usr/local/bin/forensic-analyze --video-more; read -r -p 'Press Enter to close this window. ' _"
+Icon=utilities-terminal
+Terminal=false
+Categories=System;

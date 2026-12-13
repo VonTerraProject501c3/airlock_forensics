@@ -1,0 +1,22 @@
+# Contract section 2: config files other packages drop in files/etc (for example
+# screen-thresholds.json) installed to /etc/airlock, read-only for everyone but root.
+# Test: tests/functional/test_session_role.sh; tests/goss/session_tools.yaml.
+# One copy per file: a remote_src directory copy keeps each source file's mode, and with
+# ansible-core 2.16 (the build VM's) it sets its mode on /etc/airlock itself.
+- name: Find the AIRLOCK config files (4.10)
+  ansible.builtin.find:
+    paths: "{{ role_path }}/files/etc"
+    file_type: file
+  register: session_tools_etc_files
+
+- name: Install the AIRLOCK config files (4.10)
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    remote_src: true
+    dest: "{{ airlock_etc_dir }}/{{ item.path | basename }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ session_tools_etc_files.files | sort(attribute='path') }}"
+  loop_control:
+    label: "{{ item.path | basename }}"

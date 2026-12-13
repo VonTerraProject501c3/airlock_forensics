@@ -1,0 +1,22 @@
+#!/bin/sh
+# AIRLOCK control 3A.2: the initramfs assembles no RAID array found on an attached disk.
+# mdadm's own hook replaces the initramfs copy of mdadm.conf with mkconf output when the system
+# file has no ARRAY line, which drops "AUTO -all", and the initramfs then assembled the members
+# of an attached disk. Hooks in /etc/initramfs-tools/hooks run after the packaged ones, so this
+# one puts "AUTO -all" back. The udev assembly rule is masked separately by
+# /etc/udev/rules.d/64-md-raid-assembly.rules, which mdadm's hook copies in as well.
+# Test: tests/unit/test_harden_storage.py (hook run on a fake DESTDIR);
+# tests/goss/storage.yaml (initramfs contents); tests/vm/test_storage_untouched.sh
+set -eu
+
+case "${1:-}" in
+  prereqs) exit 0 ;;
+esac
+
+conf="${DESTDIR:?DESTDIR is not set}/etc/mdadm/mdadm.conf"
+[ -f "$conf" ] || exit 0
+# Every AUTO line goes; one "AUTO -all" is appended.
+grep -v '^AUTO[[:space:]]' "$conf" >"$conf.airlock" || true
+printf '%s\n' 'AUTO -all' >>"$conf.airlock"
+mv -- "$conf.airlock" "$conf"
+exit 0
