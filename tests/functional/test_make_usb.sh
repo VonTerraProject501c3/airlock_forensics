@@ -553,7 +553,8 @@ fetch_line="$(grep '^fetch --yes' "$CALLS")"
 assert_contains "$fetch_line" "--agency Lab A --case-prefix LA-" "fetch gets the case defaults"
 [[ "$fetch_line" =~ --profile\ ([^ ]+/profile\.json)\ --assets ]] || fail "fetch did not get a profile file: $fetch_line"
 [[ ! -e "${BASH_REMATCH[1]}" ]] || fail "the generated profile file was left behind: ${BASH_REMATCH[1]}"
-assert_eq "$(lsblk -rn -o PARTLABEL "$LOOP" | grep -c '^ARCHIVE$')" "1" "the drive has an ARCHIVE partition"
+# partx reads the partition table itself; lsblk asks udev, which may not have caught up yet.
+assert_eq "$(partx -g -o NAME "$LOOP" | grep -c '^ARCHIVE$')" "1" "the drive has an ARCHIVE partition"
 echo "ok: --deploy drives build, flash and stage; ASSETS sized at flash"
 
 pass "make-usb.sh and prereqs.sh"
