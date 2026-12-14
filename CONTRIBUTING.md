@@ -80,7 +80,8 @@ when its checks are green.
 
 ## Reporting problems
 
-* Bugs, control requests, and tool requests: use the issue templates.
+* Bugs, control requests, tool requests, and corrections to a quoted source or the documentation:
+  use the issue forms.
 * Security problems: never in a public issue. See [SECURITY.md](SECURITY.md).
 * Conduct: everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 

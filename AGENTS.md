@@ -221,7 +221,8 @@ is `needs-human`).
 Still open:
 - Task 6.6 (`needs-human`): vetted on 2026-11-20 (docs/licenses.md, "Licence vetting"). The
   project's own use is non-commercial (AIRLOCK's code is free for any use); MalwareBazaar is
-  off and YARA Forge dropped. ClamAV's CVDs are GPL-2.0 (their `COPYING`). Still open: SBECmd's terms and NudeNet's weights licence.
+  off and YARA Forge dropped. ClamAV's CVDs are GPL-2.0 (their `COPYING`). NudeNet's model is
+  AGPL-3.0 like its code; SBECmd has no published licence, so it stays user-fetched only (2026-12-14).
 - Dissect (AGPL) is baked into the image with no source offer yet: ship its source with each
   release, or move it to `stage: assets`, before any prebuilt image is published.
 - The legal review of risk 31, and the first-release scope (plan 2.8).

@@ -216,8 +216,8 @@ Generated from `ansible/group_vars/all/pins.yml` by `python3 scripts/check-pins.
 while a pin is missing here). Rule (plan 2B.18): what the build bakes in must be
 redistributable; model weights, ClamAV signatures, MalwareBazaar, NSRL, and YARA packs stay
 user-fetched onto ASSETS by `scripts/fetch-assets.*`, so the published base image does not
-redistribute them. EZ Tools and NudeNet (AGPL-3.0) are staged onto ASSETS until 6.6 confirms
-their terms. Build-host downloads tagged `image` (goss) are copied into the image by the build.
+redistribute them. EZ Tools (MIT, except SBECmd, which states no licence) and NudeNet (AGPL-3.0,
+its detector model included) are staged onto ASSETS. Build-host downloads tagged `image` (goss) are copied into the image by the build.
 
 **Dissect is baked into the image today.** The plan allows it (2B.18: AGPL tools may be baked
 with their licence and a source offer), and `tools_dissect` installs Dissect and its 55 pinned
@@ -242,17 +242,17 @@ Until 6.6 decides, only self-built images (each user builds their own) are cover
 | `clamav_main_cvd` | rolling | GPL-2.0 (the COPYING file inside each CVD, read 2026-11-20 from main, daily and bytecode); Cisco allows downloads only by freshclam or cvdupdate; user-fetched, never baked | assets | no: user-fetched onto ASSETS (2B.18) |
 | `cosign_linux_amd64` | 2.6.5 | Apache-2.0 (release signing tool, CI only; never in the image) | build | n/a: build host only |
 | `dissect_pypi` | 3.22 | AGPL-3.0-or-later (dependencies: tools_dissect/files/requirements.txt) | image | yes: baked by the build |
-| `eztools_amcacheparser` | 2026.10.1.0 | MIT (LICENSE of the AmcacheParser repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_appcompatcacheparser` | 2026.10.1.0 | MIT (LICENSE of the AppCompatCacheParser repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_bstrings` | 2026.10.1.0 | MIT (LICENSE of the bstrings repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_evtxecmd` | 2026.10.2.0 | MIT (LICENSE of the evtx repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_jlecmd` | 2026.10.6.0 | MIT (LICENSE of the JLECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_lecmd` | 2026.10.4.0 | MIT (LICENSE of the LECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_mftecmd` | 2026.10.6.0 | MIT (LICENSE of the MFTECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_pecmd` | 2026.10.3.0 | MIT (LICENSE of the PECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_rbcmd` | 2026.10.1.0 | MIT (LICENSE of the RBCmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_recmd` | 2026.10.3.0 | MIT (LICENSE of the RECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
-| `eztools_sbecmd` | 2026.10.3.0 | No licence published: SBECmd has no public repository and the download site states no terms (checked 2026-11-20); user-fetched, never baked | assets | allowed once each repo's MIT licence is confirmed (6.6, unconfirmed) |
+| `eztools_amcacheparser` | 2026.10.1.0 | MIT (LICENSE of the AmcacheParser repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_appcompatcacheparser` | 2026.10.1.0 | MIT (LICENSE of the AppCompatCacheParser repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_bstrings` | 2026.10.1.0 | MIT (LICENSE of the bstrings repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_evtxecmd` | 2026.10.2.0 | MIT (LICENSE of the evtx repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_jlecmd` | 2026.10.6.0 | MIT (LICENSE of the JLECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_lecmd` | 2026.10.4.0 | MIT (LICENSE of the LECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_mftecmd` | 2026.10.6.0 | MIT (LICENSE of the MFTECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_pecmd` | 2026.10.3.0 | MIT (LICENSE of the PECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_rbcmd` | 2026.10.1.0 | MIT (LICENSE of the RBCmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_recmd` | 2026.10.3.0 | MIT (LICENSE of the RECmd repository on GitHub, read 2026-11-20; the zip carries no licence file); user-fetched, never baked | assets | allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now |
+| `eztools_sbecmd` | 2026.10.3.0 | No licence published for SBECmd: no public repository, no licence file in the zip and no terms on the download page (checked 2026-11-20 and 2026-12-14). Its version information names the product ShellBags Explorer, whose zip ships an MIT LICENSE.txt, but that is not a licence for SBECmd; user-fetched, never baked | assets | no: no licence published; user-fetched onto ASSETS (2B.18) |
 | `faster_whisper_small_config` | small | MIT (Systran/faster-whisper-small card; OpenAI Whisper weights, which the openai/whisper README calls MIT although the openai/whisper-small card says apache-2.0, both permissive); user-fetched | assets | no: user-fetched onto ASSETS (2B.18) |
 | `faster_whisper_small_model` | small | MIT (Systran/faster-whisper-small card; OpenAI Whisper weights, which the openai/whisper README calls MIT although the openai/whisper-small card says apache-2.0, both permissive); user-fetched | assets | no: user-fetched onto ASSETS (2B.18) |
 | `faster_whisper_small_tokenizer` | small | MIT (Systran/faster-whisper-small card; OpenAI Whisper weights, which the openai/whisper README calls MIT although the openai/whisper-small card says apache-2.0, both permissive); user-fetched | assets | no: user-fetched onto ASSETS (2B.18) |
@@ -312,7 +312,7 @@ Until 6.6 decides, only self-built images (each user builds their own) are cover
 | `wheel_httpx2` | 2.16.0 | BSD-3-Clause | assets | no: user-fetched onto ASSETS (2B.18) |
 | `wheel_huggingface_hub` | 2.4.0 | Apache-2.0 | assets | no: user-fetched onto ASSETS (2B.18) |
 | `wheel_idna` | 3.20 | BSD-3-Clause | assets | no: user-fetched onto ASSETS (2B.18) |
-| `wheel_nudenet` | 3.4.2 | AGPL-3.0 (LICENSE file in the wheel and the repo; PyPI metadata says MIT); the bundled 320n.onnx states no licence (YOLOv8n-based; Ultralytics says trained models are AGPL-3.0) | assets | no: user-fetched onto ASSETS (2B.18) |
+| `wheel_nudenet` | 3.4.2 | AGPL-3.0, the bundled 320n.onnx detector included: LICENSE in the wheel and the repo; the model's own metadata says "AGPL-3.0 License (https://ultralytics.com/license)"; the maintainer confirmed AGPL (NudeNet issue 177). The wheel's MIT metadata is out of date | assets | no: user-fetched onto ASSETS (2B.18) |
 | `wheel_numpy` | 2.5.4 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | assets | no: user-fetched onto ASSETS (2B.18) |
 | `wheel_onnxruntime` | 1.32.0 | MIT | assets | no: user-fetched onto ASSETS (2B.18) |
 | `wheel_opencv_python_headless` | 5.0.0.93 | Apache-2.0 | assets | no: user-fetched onto ASSETS (2B.18) |
@@ -352,9 +352,9 @@ the MalwareBazaar export) and leave out what their use does not allow.
 | Qwen3-VL GGUF models (abliterated builds) | Apache-2.0 (model card field of the GGUF, abliterated and base repos; no LICENSE file in the repos) | yes | yes | Apache-2.0 notice |
 | SigLIP ONNX (Xenova conversion of google/siglip-base-patch16-224) | Apache-2.0 on the base model; the conversion states none | yes | not planned | Apache-2.0 notice |
 | faster-whisper small | MIT (Systran card); the OpenAI weights are called MIT in the openai/whisper README and apache-2.0 on the openai/whisper-small card | yes | not planned | MIT notice |
-| NudeNet 3.4.2 | AGPL-3.0 (LICENSE in the wheel and repo; PyPI metadata wrongly says MIT); the bundled `320n.onnx` states no licence (YOLOv8n-based, which Ultralytics licenses AGPL-3.0) | yes | not planned | AGPL notices |
+| NudeNet 3.4.2, with its `320n.onnx` detector | AGPL-3.0, the model included (checked 2026-12-14): the LICENSE in the wheel and the repository; the model file's own metadata, written by the Ultralytics exporter that trained it, says `AGPL-3.0 License (https://ultralytics.com/license)`; the maintainer wrote "since yolov8 is used, it has to be AGPL I believe" (NudeNet issue 177, 2026-01-07). The MIT in the wheel's metadata dates from an earlier model, as the same comment says. AGPL-3.0 section 2 permits running an unmodified copy without conditions | yes | not planned | AGPL notices and source if redistributed |
 | EZ Tools (10 tools) | MIT, from each tool's GitHub repository; the zips carry no licence file | yes | not planned | MIT notice |
-| SBECmd | no licence published (no public repository) | yes, for own use | no | user-fetched only |
+| SBECmd | no licence published (checked 2026-11-20 and 2026-12-14): no public repository, no licence file in `SBECmd.zip`, no terms on the download page. Its version information names the product "ShellBags Explorer", whose zip ships an MIT `LICENSE.txt`, and its parsing library ExtensionBlocks is MIT; neither is a licence for SBECmd itself | yes, for own use | no | user-fetched only; included in an image only if the author publishes a licence for it |
 | Autopsy 4.22.1, Sleuth Kit Java 4.14.0 | Apache-2.0 (Autopsy; bundled parts carry their own, some GPL/LGPL); CPL-1.0 (the Java .deb) | yes | not planned | notices; GPL parts need source if redistributed |
 | YARA: Neo23x0 signature-base | DRL 1.1, except rules whose `license` meta names another: 13 CC BY-NC 4.0, GPL-3.0, CC BY 4.0, BSD-2-Clause, MIT | yes | not planned | every match message keeps the rule's author (done: decision log 2026-11-20); non-commercial use only because of the CC BY-NC rules |
 | YARA Forge core | 18 of 34 source sets state no licence | not kept | no | dropped (decision log 2026-11-20) |
@@ -362,5 +362,6 @@ the MalwareBazaar export) and leave out what their use does not allow.
 | MalwareBazaar export | abuse.ch Terms of Use and Terms and Conditions: not CC0; free for not-for-profit use; all rights reserved; no copying without consent | not kept | no | off in every profile (decision log 2026-11-20) |
 | NVIDIA proprietary driver packages | NVIDIA licence; Canonical redistributes the signed modules | yes | no | opt-in only (`nvidia_proprietary`) |
 
-Still unconfirmed: SBECmd's terms, NudeNet's weights licence, and the Dissect publication
-choice above.
+Settled on 2026-12-14: NudeNet's model is AGPL-3.0 like its code, and SBECmd stays
+user-fetched only, because it has no published licence. SBECmd does not block a published image,
+which will never carry it. Still open: the Dissect publication choice above.

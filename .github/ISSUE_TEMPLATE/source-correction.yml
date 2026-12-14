@@ -1,0 +1,58 @@
+# Correction to a quoted source, a citation or the documentation (task 0.9).
+# Quoted sources follow contract section 12: word for word from the official publication.
+name: Source or documentation correction
+description: A quotation or citation does not match the official publication, or the documentation is wrong or unclear.
+title: "docs: "
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        AIRLOCK quotes outside sources (NIST, SWGDE and others) word for word from the official
+        publication, cites them in full, and uses the same words everywhere. If a quotation, a
+        citation or a page of the documentation is wrong, tell us where it is and what the source
+        says. Please do **not** attach evidence data, case output or sensitive media.
+  - type: input
+    id: location
+    attributes:
+      label: Where in AIRLOCK
+      description: The file and heading, or the section of a case or validation report.
+      placeholder: docs/known-limitations.md, "What NIST says"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - A quotation differs from the official publication
+        - A citation is incomplete, or names the wrong edition, section or page
+        - A paraphrase is presented as a source's own words
+        - The documentation is wrong, out of date or unclear
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What AIRLOCK says now
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: What the official publication says
+      description: |
+        Quote it word for word from the official publication, not from a summary or a secondary
+        copy, with its title, number, edition, date, section or page, and the DOI or URL.
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed wording
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I attached no evidence data, no case output, and no sensitive media.
+          required: true
