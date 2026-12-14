@@ -96,13 +96,15 @@ def test_wrapper_template_runs_dotnet_on_the_dll(tmp_path: Path) -> None:
         pins=PINS,
     )
     stub = tmp_path / "dotnet"
-    stub.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n")
+    stub.write_text('#!/bin/sh\nprintf \'%s\\n\' "gc=${DOTNET_gcServer-}" "$@"\n')
     stub.chmod(0o755)
     wrapper = tmp_path / "MFTECmd"
     wrapper.write_text(text)
     wrapper.chmod(0o755)
     out = subprocess.run([str(wrapper), "-f", "a b"], capture_output=True, text=True, check=True)
-    assert out.stdout.splitlines() == ["/opt/eztools/MFTECmd/MFTECmd.dll", "-f", "a b"]
+    # Workstation GC always: the parser sandbox has no /sys, where server GC counts processors
+    # (MFTECmd asks for server GC and then fails to start there).
+    assert out.stdout.splitlines() == ["gc=0", "/opt/eztools/MFTECmd/MFTECmd.dll", "-f", "a b"]
     if shutil.which("shellcheck"):
         subprocess.run(["shellcheck", "-S", "style", str(wrapper)], check=True)
 

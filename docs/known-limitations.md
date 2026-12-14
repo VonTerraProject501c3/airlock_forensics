@@ -188,6 +188,11 @@ doi:10.6028/NIST.IR.8354 (<https://doi.org/10.6028/NIST.IR.8354>)
   every pinned file and hashed pip package from an archive drive, but apt still reads the
   dated `snapshot.ubuntu.com`. If that service went away, the Ubuntu packages would have to be
   mirrored too (a partial copy of the dated snapshot keeps Ubuntu's own signatures).
+* **EZ Tools pins go out of date.** Their download links carry no version, so each upstream
+  release replaces the file, and the fetcher refuses it (the SHA-256 no longer matches) until a
+  newer AIRLOCK commit pins the new release. Until then, stage with a profile file whose
+  features set `eztools` to false (`--profile FILE`); the second parsers are then missing, as
+  the analysis says.
 * **Staged files can be swapped.** Anyone holding the drive can change a hash set or a model on
   ASSETS. The check at each boot detects it and turns the feature off; it does not prevent it
   (risk 22).
