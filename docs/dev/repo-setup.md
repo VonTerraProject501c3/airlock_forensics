@@ -45,10 +45,14 @@ In **Settings**:
   (the branch rule below asks for a linear history); turn on "Automatically delete head branches".
 * **Actions, General:** "Allow all actions and reusable workflows" is not needed: choose "Allow
   VonTerraProject501c3, and select non-VonTerraProject501c3, actions" and allow `actions/checkout@*`,
-  `actions/setup-python@*`, `actions/upload-artifact@*`, `actions/download-artifact@*`. Workflow
+  `actions/setup-python@*`, `actions/upload-artifact@*`, `actions/download-artifact@*`; turn on
+  "Require actions to be pinned to a full-length commit SHA" (the workflows already are). Workflow
   permissions: **Read repository contents** (the release workflow asks for more itself).
-* **Code security:** turn on Dependabot alerts and secret scanning. Private vulnerability
-  reporting is turned on by the script in step 5 (SECURITY.md points to it).
+* **Code security:** turn on Dependabot alerts, secret scanning and push protection. Private
+  vulnerability reporting is turned on by the script in step 5 (SECURITY.md points to it).
+* **Issues, Labels:** add `control`, `tool` and `outside-review`; the issue forms in
+  `.github/ISSUE_TEMPLATE/` apply them (with GitHub's default `bug` and `documentation`), and
+  GitHub drops a label that does not exist.
 
 ## 4. Let the workflows run once
 

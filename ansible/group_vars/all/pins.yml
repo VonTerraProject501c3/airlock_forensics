@@ -566,8 +566,9 @@ pins:
     profiles: [default, full]
     verify: sha256
     license: >-
-      AGPL-3.0 (LICENSE file in the wheel and the repo; PyPI metadata says MIT); the bundled
-      320n.onnx states no licence (YOLOv8n-based; Ultralytics says trained models are AGPL-3.0)
+      AGPL-3.0, the bundled 320n.onnx detector included: LICENSE in the wheel and the repo; the
+      model's own metadata says "AGPL-3.0 License (https://ultralytics.com/license)"; the
+      maintainer confirmed AGPL (NudeNet issue 177). The wheel's MIT metadata is out of date
     notes: >-
       Classifier venv /opt/triage. Carries the NudeNet 320n detector model (nudenet/320n.onnx),
       so the model is pinned by this hash.
@@ -1256,8 +1257,10 @@ pins:
     profiles: [eztools]
     verify: sha256
     license: >-
-      No licence published: SBECmd has no public repository and the download site states no terms
-      (checked 2026-11-20); user-fetched, never baked
+      No licence published for SBECmd: no public repository, no licence file in the zip and no
+      terms on the download page (checked 2026-11-20 and 2026-12-14). Its version information names
+      the product ShellBags Explorer, whose zip ships an MIT LICENSE.txt, but that is not a licence
+      for SBECmd; user-fetched, never baked
     notes: >-
       Downloaded and hashed 2026-11-19 (server Last-Modified Thu, 29 Oct 2026 15:41:36 GMT); version
       is the FileVersion of SBECmd.dll (ProductVersion

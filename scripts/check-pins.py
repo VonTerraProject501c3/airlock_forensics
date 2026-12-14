@@ -296,15 +296,19 @@ def bake_policy(pin: dict[str, Any]) -> str:
     if stage == "build":
         # A build-host download that scripts/build.sh hands to the image build (tag ``image``),
         # such as goss for the provisioning self-test, ends up in the image.
-        if "image" in tags:
-            return "yes: fetched on the build host, baked by the build"
-        return "n/a: build host only"
+        return (
+            "yes: fetched on the build host, baked by the build"
+            if "image" in tags
+            else "n/a: build host only"
+        )
     if stage == "image":
         return "yes: baked by the build"
     if "nvidia_proprietary" in tags:
         return "no: opt-in NVIDIA driver set (4B.15); staged only when turned on"
+    if str(pin.get("license") or "").startswith("No licence published"):
+        return "no: no licence published; user-fetched onto ASSETS (2B.18)"
     if "eztools" in tags:
-        return "allowed once each repo's MIT licence is confirmed (6.6, unconfirmed)"
+        return "allowed: MIT in each tool's repository (6.6); user-fetched onto ASSETS for now"
     return "no: user-fetched onto ASSETS (2B.18)"
 
 

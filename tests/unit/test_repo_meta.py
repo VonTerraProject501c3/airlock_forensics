@@ -387,11 +387,20 @@ def test_repo_setup_and_issue_templates() -> None:
     assert "**Public**" in setup
     assert "scripts/setup-branch-protection.sh" in setup
     tdir = REPO / ".github" / "ISSUE_TEMPLATE"
-    for name in ("bug.yml", "control-request.yml", "tool-request.yml", "outside-review.yml"):
+    for name in (
+        "bug.yml",
+        "control-request.yml",
+        "tool-request.yml",
+        "outside-review.yml",
+        "source-correction.yml",
+    ):
         form = yaml.safe_load((tdir / name).read_text(encoding="utf-8"))
         assert form["name"] and form["description"] and form["body"], name
         ids = [b.get("id") for b in form["body"] if b.get("type") != "markdown"]
         assert len(ids) == len(set(ids)), name
+        for label in form.get("labels", []):
+            # GitHub drops a label that does not exist: defaults, or ones repo-setup.md adds.
+            assert label in {"bug", "documentation"} or f"`{label}`" in setup, (name, label)
     cfg = yaml.safe_load((tdir / "config.yml").read_text(encoding="utf-8"))
     assert cfg["blank_issues_enabled"] is False
 

@@ -299,7 +299,9 @@ def test_bake_policy_follows_2b18() -> None:
     assert CP.bake_policy(pin(profiles=["clamav"])).startswith("no: user-fetched")
     assert CP.bake_policy(pin(profiles=["ai_tier0"])).startswith("no: user-fetched")
     assert CP.bake_policy(pin(profiles=["nvidia_proprietary"])).startswith("no: opt-in NVIDIA")
-    assert "unconfirmed" in CP.bake_policy(pin(profiles=["eztools"]))
+    assert CP.bake_policy(pin(profiles=["eztools"])).startswith("allowed: MIT")
+    no_licence = pin(profiles=["eztools"], license="No licence published for SBECmd")
+    assert CP.bake_policy(no_licence).startswith("no: no licence published")
     table = CP.licences_table(pins_doc()["pins"])
     assert "| `mb` | 1.0 | MIT | assets | no: user-fetched onto ASSETS (2B.18) |" in table
 
