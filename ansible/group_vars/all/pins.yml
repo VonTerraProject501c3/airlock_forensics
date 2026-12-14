@@ -1087,171 +1087,170 @@ pins:
   # 2026-11-20). Staged on ASSETS by the fetcher, unpacked at first boot.
   eztools_mftecmd:
     url: https://download.ericzimmermanstools.com/net/MFTECmd.zip
-    version: "2026.10.6.0"
-    sha256: "f390ce9077f96bcf34561a75c82933f21403fa3e5fda49bcb739a5dda7cddd47"
-    size: 2429606
+    version: "2026.11.1.0"
+    sha256: "71449ed16c9c5c048a64f77f53535056fdfa660077be34b1305cce0c58a278c7"
+    size: 2508149
     stage: assets
     target: eztools/MFTECmd.zip
     profiles: [eztools]
     verify: sha256
     license: >-
-      MIT (LICENSE of the MFTECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      MIT (LICENSE of the MFTECmd repository on GitHub, read 2026-12-14; the zip carries no licence
       file); user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:59:32 GMT); version
-      is the FileVersion of MFTECmd.dll (ProductVersion
-      2026.10.6+2faad79e5338123061bc5893ccd2055aba72a68f). The URL is not versioned: the hash
+      Downloaded and hashed 2026-12-14 (server Last-Modified Sat, 21 Nov 2026 20:02:17 GMT);
+      version is the FileVersion of MFTECmd.dll (ProductVersion
+      2026.11.1+2612386a177bc18d27aa2b051ab34e64fd5b6f16). The URL is not versioned: the hash
       changes with each upstream release, so a changed hash means re-download, re-read the version
       and re-pin, never just accept the new file.
   eztools_rbcmd:
     url: https://download.ericzimmermanstools.com/net/RBCmd.zip
-    version: "2026.10.1.0"
-    sha256: "e08420440e7d81da4aa0f85748cab54c3f2d4facff7ffe38f43bcac84b31ca3b"
-    size: 1737756
+    version: "2026.11.0.0"
+    sha256: "556acae3b192bddc4b320245112d3fa1c06492e6e9b23d1391b80347bf26bac5"
+    size: 1786849
     stage: assets
     target: eztools/RBCmd.zip
     profiles: [eztools]
     verify: sha256
     license: >-
-      MIT (LICENSE of the RBCmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      MIT (LICENSE of the RBCmd repository on GitHub, read 2026-12-14; the zip carries no licence
       file); user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:30 GMT); version
-      is the FileVersion of RBCmd.dll (ProductVersion
-      2026.10.1+f2ed07ab4634064e7dbc02a1155fd70b7ff3f51b). The URL is not versioned: the hash
+      Downloaded and hashed 2026-12-14 (server Last-Modified Sat, 21 Nov 2026 01:51:04 GMT);
+      version is the FileVersion of RBCmd.dll (ProductVersion
+      2026.11.0+b24f6024b043017a2fd84a1ae597aa269604de44). The URL is not versioned: the hash
       changes with each upstream release, so a changed hash means re-download, re-read the version
       and re-pin, never just accept the new file.
   eztools_lecmd:
     url: https://download.ericzimmermanstools.com/net/LECmd.zip
-    version: "2026.10.4.0"
-    sha256: "efd85ba6694a4aab89121653d7a5512f54406448eabc7b569d364ed9f7db2f2a"
-    size: 2643038
+    version: "2026.11.1.0"
+    sha256: "78bf86bfbf0b6b995c9af703b5a3ecb9ec14b65a1748d9ba69225da3014cf477"
+    size: 2822919
     stage: assets
     target: eztools/LECmd.zip
     profiles: [eztools]
     verify: sha256
     license: >-
-      MIT (LICENSE of the LECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      MIT (LICENSE of the LECmd repository on GitHub, read 2026-12-14; the zip carries no licence
       file); user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Thu, 29 Oct 2026 15:41:30 GMT); version
-      is the FileVersion of LECmd.dll (ProductVersion
-      2026.10.4+b5bbf29e4b58384fe7bd4384cb4851960c31dc83). The URL is not versioned: the hash
+      Downloaded and hashed 2026-12-14 (server Last-Modified Mon, 14 Dec 2026 17:55:28 GMT);
+      version is the FileVersion of LECmd.dll (ProductVersion
+      2026.11.1+379f3dc2997c47c62e0454987c3d9cb158aa7686). The URL is not versioned: the hash
       changes with each upstream release, so a changed hash means re-download, re-read the version
       and re-pin, never just accept the new file.
   eztools_jlecmd:
     url: https://download.ericzimmermanstools.com/net/JLECmd.zip
-    version: "2026.10.6.0"
-    sha256: "5867b9103e66ee160ce9e4e93b5b0cd15ae376683a89503cb3f95d2fdc2cd6e2"
-    size: 2587567
+    version: "2026.11.0.0"
+    sha256: "cb36bda2bb2a254b2b886c4a31dfa481fec20ae41a68a5744a9522dedaef54cd"
+    size: 2648150
     stage: assets
     target: eztools/JLECmd.zip
     profiles: [eztools]
     verify: sha256
     license: >-
-      MIT (LICENSE of the JLECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      MIT (LICENSE of the JLECmd repository on GitHub, read 2026-12-14; the zip carries no licence
       file); user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Thu, 29 Oct 2026 15:41:27 GMT); version
-      is the FileVersion of JLECmd.dll (ProductVersion
-      2026.10.6+256962fcb3690d779faba11726dd63ee500ae2a7). The URL is not versioned: the hash
+      Downloaded and hashed 2026-12-14 (server Last-Modified Sat, 21 Nov 2026 01:51:03 GMT);
+      version is the FileVersion of JLECmd.dll (ProductVersion
+      2026.11.0+596ce2d61e90a49829c0c0d026182bdd19e8bcd2). The URL is not versioned: the hash
       changes with each upstream release, so a changed hash means re-download, re-read the version
       and re-pin, never just accept the new file.
   eztools_pecmd:
     url: https://download.ericzimmermanstools.com/net/PECmd.zip
-    version: "2026.10.3.0"
-    sha256: "9e71c85290f518af53db9928552c2344a130c984bf4451e0ec158e5c2f80f105"
-    size: 2333488
+    version: "2026.11.0.0"
+    sha256: "d5a7c0bfb45c854076829bbb11ad73eb68cf977328ffad64b833aeacdcec50ea"
+    size: 2387448
     stage: assets
     target: eztools/PECmd.zip
     profiles: [eztools]
     verify: sha256
     license: >-
-      MIT (LICENSE of the PECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      MIT (LICENSE of the PECmd repository on GitHub, read 2026-12-14; the zip carries no licence
       file); user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:30 GMT); version
-      is the FileVersion of PECmd.dll (ProductVersion
-      2026.10.3+6586b8ab2417e4881b3e0166668ed3f1251204e3). The URL is not versioned: the hash
+      Downloaded and hashed 2026-12-14 (server Last-Modified Sat, 21 Nov 2026 01:51:04 GMT);
+      version is the FileVersion of PECmd.dll (ProductVersion
+      2026.11.0+5f903ad9da997c532ae40b8e579ac0033e871d5b). The URL is not versioned: the hash
       changes with each upstream release, so a changed hash means re-download, re-read the version
       and re-pin, never just accept the new file.
   eztools_evtxecmd:
     url: https://download.ericzimmermanstools.com/net/EvtxECmd.zip
-    version: "2026.10.2.0"
-    sha256: "efd5b3df9a526fad7e2f2a628911f6db80553e3e0468caef8f9e9a49926cb5d0"
-    size: 3396511
+    version: "2026.12.0.0"
+    sha256: "8ca41f80c3eefe6170777a2f101c61825514abeb1786d295d5787d51dabfb8fa"
+    size: 3455111
     stage: assets
     target: eztools/EvtxECmd.zip
     profiles: [eztools]
     verify: sha256
     license: >-
-      MIT (LICENSE of the evtx repository on GitHub, read 2026-11-20; the zip carries no licence
+      MIT (LICENSE of the evtx repository on GitHub, read 2026-12-14; the zip carries no licence
       file); user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:26 GMT); version
-      is the FileVersion of EvtxeCmd/EvtxECmd.dll (ProductVersion
-      2026.10.2+fbf2f66736669689bfb95f735f7eca86d29d9800). The URL is not versioned: the hash
+      Downloaded and hashed 2026-12-14 (server Last-Modified Mon, 14 Dec 2026 17:50:15 GMT);
+      version is the FileVersion of EvtxECmd.dll (ProductVersion
+      2026.12.0+ec2bd499f35f2d87d29759979c4ead9ad133b5d4). The URL is not versioned: the hash
       changes with each upstream release, so a changed hash means re-download, re-read the version
       and re-pin, never just accept the new file.
   eztools_amcacheparser:
     url: https://download.ericzimmermanstools.com/net/AmcacheParser.zip
-    version: "2026.10.1.0"
-    sha256: "dd60cfe25f3560ee4878eb864e266303855eb660ada9a3a265bf90624b0f481a"
-    size: 5153407
+    version: "2026.11.0.0"
+    sha256: "4ef9cbc349f86d9e7931bf009d9095f9fc369b00acdc87b5b8df32133fd79c8f"
+    size: 5203804
     stage: assets
     target: eztools/AmcacheParser.zip
     profiles: [eztools]
     verify: sha256
     license: >-
-      MIT (LICENSE of the AmcacheParser repository on GitHub, read 2026-11-20; the zip carries no
+      MIT (LICENSE of the AmcacheParser repository on GitHub, read 2026-12-14; the zip carries no
       licence file); user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:24 GMT); version
-      is the FileVersion of AmcacheParser.dll (ProductVersion
-      2026.10.1+4706a080461d9506edbd6327bc58fc558978606d). The URL is not versioned: the hash
-      changes with each upstream release, so a changed hash means re-download, re-read the version
-      and re-pin, never just accept the new file.
+      Downloaded and hashed 2026-12-14 (server Last-Modified Sat, 21 Nov 2026 01:50:57 GMT);
+      version is the FileVersion of AmcacheParser.dll (ProductVersion LongPathHash). The URL is
+      not versioned: the hash changes with each upstream release, so a changed hash means
+      re-download, re-read the version and re-pin, never just accept the new file.
   eztools_appcompatcacheparser:
     url: https://download.ericzimmermanstools.com/net/AppCompatCacheParser.zip
-    version: "2026.10.1.0"
-    sha256: "a6705156ad16d33163cad87674b6b4c8cefe68015db711bae153720073262ce9"
-    size: 2261762
+    version: "2026.11.0.0"
+    sha256: "edd05745d3cb42d628a90ed6c04e2cfdf60df4fbf4ed749c07e6dc7039e647e1"
+    size: 2312524
     stage: assets
     target: eztools/AppCompatCacheParser.zip
     profiles: [eztools]
     verify: sha256
     license: >-
-      MIT (LICENSE of the AppCompatCacheParser repository on GitHub, read 2026-11-20; the zip
+      MIT (LICENSE of the AppCompatCacheParser repository on GitHub, read 2026-12-14; the zip
       carries no licence file); user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Sun, 25 Oct 2026 13:27:24 GMT); version
-      is the FileVersion of AppCompatCacheParser.dll (ProductVersion
-      2026.10.1+694c0bba98b7a2edc78f8a8fd6975bf94d37cf8c). The URL is not versioned: the hash
+      Downloaded and hashed 2026-12-14 (server Last-Modified Sat, 21 Nov 2026 01:50:58 GMT);
+      version is the FileVersion of AppCompatCacheParser.dll (ProductVersion
+      2026.11.0+c0c688f072bb85da242e7440f9429ab0380c37a8). The URL is not versioned: the hash
       changes with each upstream release, so a changed hash means re-download, re-read the version
       and re-pin, never just accept the new file.
   eztools_recmd:
     url: https://download.ericzimmermanstools.com/net/RECmd.zip
-    version: "2026.10.3.0"
-    sha256: "dcdf32f5b75733c5a7cd6d9fc97572c8466b11cdb9cfb4eaa7d56416c6e1dae9"
-    size: 4782654
+    version: "2026.11.0.0"
+    sha256: "415d9aa9256d57ac5fa227e4e36f9f71fc674f7fbfadc5ce42c896bbd9c2d631"
+    size: 4840869
     stage: assets
     target: eztools/RECmd.zip
     profiles: [eztools]
     verify: sha256
     license: >-
-      MIT (LICENSE of the RECmd repository on GitHub, read 2026-11-20; the zip carries no licence
+      MIT (LICENSE of the RECmd repository on GitHub, read 2026-12-14; the zip carries no licence
       file); user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Thu, 29 Oct 2026 15:41:31 GMT); version
-      is the FileVersion of RECmd/RECmd.dll (ProductVersion
-      2026.10.3+8d1955910964209500b6f74f169e3e52554838d7). The URL is not versioned: the hash
+      Downloaded and hashed 2026-12-14 (server Last-Modified Sat, 21 Nov 2026 01:51:05 GMT);
+      version is the FileVersion of RECmd.dll (ProductVersion
+      2026.11.0+687847732b0a27a023bbfea567ebe9893797ecca). The URL is not versioned: the hash
       changes with each upstream release, so a changed hash means re-download, re-read the version
       and re-pin, never just accept the new file.
   eztools_sbecmd:
     url: https://download.ericzimmermanstools.com/net/SBECmd.zip
-    version: "2026.10.3.0"
-    sha256: "aeb664b7416b2d527ba2b8b9df219d800e66e5234787b35f07864360a261b841"
-    size: 3240627
+    version: "2026.11.0.0"
+    sha256: "b673a601601bb2d39579b104eccaa777b32e7c45f6d4f08aaf76137789b60df2"
+    size: 3287261
     stage: assets
     target: eztools/SBECmd.zip
     profiles: [eztools]
@@ -1262,9 +1261,9 @@ pins:
       the product ShellBags Explorer, whose zip ships an MIT LICENSE.txt, but that is not a licence
       for SBECmd; user-fetched, never baked
     notes: >-
-      Downloaded and hashed 2026-11-19 (server Last-Modified Thu, 29 Oct 2026 15:41:36 GMT); version
-      is the FileVersion of SBECmd.dll (ProductVersion
-      2026.10.3+12fdc440958ecea41751f7ce44fd3101b406d0e7). The URL is not versioned: the hash
+      Downloaded and hashed 2026-12-14 (server Last-Modified Sat, 21 Nov 2026 01:51:05 GMT);
+      version is the FileVersion of SBECmd.dll (ProductVersion
+      2026.11.0+0cf9d2965b142dbe894e749682a516d3b2646411). The URL is not versioned: the hash
       changes with each upstream release, so a changed hash means re-download, re-read the version
       and re-pin, never just accept the new file.
   eztools_bstrings:
