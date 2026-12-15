@@ -1,4 +1,5 @@
 # Task 4I.9: the dock shows AIRLOCK's entries, starting with "AIRLOCK start here", and not Files.
+# Task 4O.3: GNOME Web (the viewer) does not ask to become the default browser.
 # A desktop setting, not a hardening control: it lives here with the menu entries. The dconf
 # profile that makes the system database apply is installed by harden_desktop (play 1); this
 # role only adds a keyfile and its lock, then compiles the database.
@@ -14,7 +15,7 @@
     - /etc/dconf/db/local.d
     - /etc/dconf/db/local.d/locks
 
-- name: Dock | Install dock favourites keyfile and its lock
+- name: Dock | Install dock favourites and viewer keyfiles and their locks
   ansible.builtin.copy:
     src: "dconf/{{ item }}"
     dest: "/etc/dconf/db/local.d/{{ item }}"
@@ -24,4 +25,6 @@
   loop:
     - 20-airlock-dock
     - locks/20-airlock-dock
+    - 20-airlock-viewer
+    - locks/20-airlock-viewer
   notify: Session tools | Update dconf database

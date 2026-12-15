@@ -272,7 +272,7 @@ def transcript_results(  # noqa: PLR0917
     results = [transcript]
     if tr.text and describer is not None:
         results.append(
-            describer.text(
+            describer.text_or_error(
                 tr.text,
                 str(path),
                 sha256,

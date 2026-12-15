@@ -32,8 +32,9 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def _screen(path: str, flagged: bool) -> dict[str, Any]:
+def _screen(path: str, flagged: bool, sha: str | None = None) -> dict[str, Any]:
     return base_row(
+        sha256=sha,
         category="images",
         artifact_type="screen_nudity",
         derivation="ai_generated",
@@ -76,7 +77,7 @@ def _make_run(tmp_path: Path) -> Path:
                      owner_sid="S-1-5-21-1-2-3-1001", message="File, allocated.")
         )  # fmt: skip
         if how != "none":
-            shots.append(_screen(path, how == "flag"))
+            shots.append(_screen(path, how == "flag", _sha(src)))
         if how == "clear":
             shutil.copyfile(src, export / f"v0_{n}-128-1.png")
     # Task 4J.5: kept copies of other kinds, one a browser shows (PDF), one it does not (DOCX).
@@ -106,6 +107,27 @@ def _make_run(tmp_path: Path) -> Path:
                  sha256=_sha(kept), size_bytes=kept.stat().st_size, allocated=True,
                  text=json.dumps({"entry": "0000000000001000",
                                   "kept_copy": kept.relative_to(run).as_posix()}))
+    )  # fmt: skip
+    # Task 4O.1: a thumbnail the models flagged (no kept copy) and its two screening rows.
+    gone = hashlib.sha256(b"a flagged thumbnail").hexdigest()
+    shots.append(
+        base_row(category="images", artifact_type="thumbnail", source_tool="forensic-analyze",
+                 tool_version="airlock thumbcache 1", parser="airlock.thumbcache",
+                 message="Picture from a thumbnail cache. Flagged by the screening models.",
+                 path="/Users/u/AppData/Local/Microsoft/Windows/Explorer/thumbcache_256.db",
+                 sha256=gone, size_bytes=900, allocated=True,
+                 text=json.dumps({"entry": "0000000000002000"}))
+    )  # fmt: skip
+    shots.append(_screen("/Users/u/AppData/Local/Microsoft/Windows/Explorer/thumbcache_256.db",
+                         False, gone))  # fmt: skip
+    shots.append(
+        base_row(sha256=gone, category="images", artifact_type="screen_labels",
+                 derivation="ai_generated", source_tool="SigLIP", tool_version="so400m",
+                 parser="airlock_ai.screen", message="Screening result.",
+                 path="/Users/u/AppData/Local/Microsoft/Windows/Explorer/thumbcache_256.db",
+                 score=0.0042, threshold=0.001, label="sexual activity", sensitive_flag=True,
+                 text="blood=0.0000; sexual activity=0.0042", model_id="siglip",
+                 model_sha256="c" * 64, prompt_sha256="b" * 64)
     )  # fmt: skip
     inventory_index.write_index(inventory_index.index_path(run), entries)
     for module, part in (("inventory", rows), ("images", shots)):
@@ -253,8 +275,8 @@ def test_the_file_list_is_loaded_in_parts_beside_the_page(
     monkeypatch.setattr(review, "PART_ROWS", 3)
     page = review.build(run)
     doc = _data(page)
-    assert doc["rows"] == whole["rows"] and len(doc["parts"]) == 3  # 7 rows: 3 + 3 + 1
-    assert doc["rows_on_page"] == 7 and doc["counts"]["pictures"] == 5
+    assert doc["rows"] == whole["rows"] and len(doc["parts"]) == 3  # 8 rows: 3 + 3 + 2
+    assert doc["rows_on_page"] == 8 and doc["counts"]["pictures"] == 6
     assert sum(p.get("documents", 0) for p in doc["parts"]) == doc["counts"]["documents"] == 2
     assert doc["exts"] == ["docx", "pdf", "png"] and doc["owners"] == ["S-1-5-21-1-2-3-1001"]
     assert '"rows":' not in page.read_text(encoding="utf-8")
@@ -272,3 +294,23 @@ def test_each_part_hands_its_rows_to_the_page(tmp_path: Path, airlock_env: Path)
     js = "const RV={part:(n,r)=>console.log(n,r.length)};" + part.read_text(encoding="utf-8")
     out = subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout
     assert out == f"0 {len(_data(page)['rows'])}\n"
+
+
+def test_every_picture_says_why_it_was_flagged_or_cleared(
+    tmp_path: Path, airlock_env: Path
+) -> None:
+    """Task 4O.1: on the 2026-12-14 review, flagged thumbnails said only "not shown"; the
+    scores the run recorded were in no pane."""
+    del airlock_env
+    doc = _data(review.build(_make_run(tmp_path)))
+    assert _get(doc, "b.png", "why") == "nudity detector 0.90 \u2265 0.30"
+    lines = _get(doc, "b.png", "screening")
+    assert lines and "score 0.900, threshold 0.300, at or over the threshold" in lines[0]
+    cleared = _get(doc, "a.png", "screening")
+    assert _get(doc, "a.png", "why") == "" and "under the threshold" in cleared[0]
+    name = "entry 0000000000002000"
+    assert _get(doc, name, "pic") == "flagged" and _get(doc, name, "flag") == 1
+    assert _get(doc, name, "why") == "label sexual activity 0.0042 \u2265 0.0010"
+    assert any("Every label: blood=0.0000; sexual activity=0.0042." in x
+               for x in _get(doc, name, "screening"))  # fmt: skip
+    assert "4B.16" in doc["screen_note"]

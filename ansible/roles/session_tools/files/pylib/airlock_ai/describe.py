@@ -380,6 +380,19 @@ class Describer:
         )
         return self.remember(key, self._result(path, sha, kind, prompt_id, reply))
 
+    def text_or_error(
+        self, evidence_text: str, path: str, sha: str, *, kind: str, prompt_id: str, data_kind: str
+    ) -> DescribeResult:
+        """``text``, with a model error as this file's error row, never the step's failure
+        (task 4O.2: one transcript longer than the model's context failed a whole video step,
+        and a failed step's rows are dropped)."""
+        try:
+            return self.text(
+                evidence_text, path, sha, kind=kind, prompt_id=prompt_id, data_kind=data_kind
+            )
+        except llm.LlmError as exc:
+            return DescribeResult(path, sha, kind, "error", tier=self.tier, detail=str(exc))
+
 
 def _verdicts_from(screen: Any) -> dict[str, tuple[str, str]]:
     """``{sha256: (verdict, category)}``. A plain ``{sha256: verdict}`` map has no category, so

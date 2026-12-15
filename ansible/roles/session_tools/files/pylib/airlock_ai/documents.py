@@ -402,21 +402,14 @@ def process(
             )
         )
     elif describer is not None:
-        try:
-            results.append(
-                describer.text(
-                    text,
-                    str(path),
-                    sha256,
-                    kind="document_summary",
-                    prompt_id="summarize_document",
-                    data_kind="document text",
-                )
+        results.append(
+            describer.text_or_error(
+                text,
+                str(path),
+                sha256,
+                kind="document_summary",
+                prompt_id="summarize_document",
+                data_kind="document text",
             )
-        except llm.LlmError as exc:
-            results.append(
-                DescribeResult(
-                    str(path), sha256, "document_summary", "error", tier=tier, detail=str(exc)
-                )
-            )
+        )
     return ProcessOutput(results, extra)

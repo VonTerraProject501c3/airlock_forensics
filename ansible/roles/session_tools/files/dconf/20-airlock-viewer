@@ -1,0 +1,5 @@
+# Task 4O.3: GNOME Web, the read-only viewer forensic-view starts, never asks to become the
+# default browser. It must not be one: no application handles web addresses on AIRLOCK (task
+# 4H.2), so it asked at every start. Locked, like every AIRLOCK desktop key.
+[org/gnome/epiphany]
+ask-for-default=false
