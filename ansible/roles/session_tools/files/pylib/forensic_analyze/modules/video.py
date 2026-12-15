@@ -163,7 +163,7 @@ class VideoModule(media.MediaModule):
         tr = item.meta.get("_transcript")
         if tr is not None and tr.text:
             out.append(
-                d.text(
+                d.text_or_error(
                     tr.text,
                     str(path),
                     item.sha256,

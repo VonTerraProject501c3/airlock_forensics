@@ -175,7 +175,8 @@ inventory -> export -> hash -> metadata -> SCREEN -> cleared          -> kept, d
 AIRLOCK shows a picture in one place only: the review page (`forensic-view --review`, task
 4I.27), and only a picture that screening cleared and whose kept copy is in the run's signed
 list with its recorded hash. A flagged or unscreened picture is a grey tile there, never the
-picture. Thumbnails are off in the desktop (task 5.1) and the report summarises sensitive
+picture; its tile says which score was at or over which threshold, and its details pane lists
+every screening row's model, score and threshold (task 4O.1). Thumbnails are off in the desktop (task 5.1) and the report summarises sensitive
 categories from counts and scores only. Thumbnail
 caches on the evidence (`thumbcache_*.db`, `Thumbs.db`, task 4I.28) are read in the sandbox and
 each picture in them goes through the same screening as any image: a cleared one is kept in

@@ -17,6 +17,11 @@ A picture is shown only when all of these hold, else its tile is grey and says w
   record for it, and has the size the findings record. The copies are not hashed again here:
   on a large drive that would take hours; ``forensic-analyze --verify RUN_DIR`` does it.
 
+Task 4O.1: every picture and thumbnail says why it was flagged or cleared: the short reason on
+its tile (which score was at or over which threshold) and, in the details pane, one line per
+screening row with the models' scores and thresholds (``screening``), read from the run's
+screening rows by the content's SHA-256.
+
 Text from evidence (names, paths, descriptions) is put in the page as JSON data and shown only
 as text (``textContent``), never as markup. The page loads nothing but its own data parts and the
 kept copies.
@@ -81,7 +86,7 @@ FIELDS = (
     "id", "path", "name", "ext", "kind", "size", "deleted", "created", "modified", "accessed",
     "changed", "owner", "owner_sid", "md5", "sha256", "hash_result", "hash_sets", "flag",
     "labels", "ai", "ai_model", "ai_finding", "findings", "runs", "cats", "pic", "src", "note",
-    "where", "copy", "copy_note",
+    "where", "copy", "copy_note", "why", "screening",
 )  # fmt: skip
 # Task 4J.5: a kept copy is linked only when the viewer shows that kind itself; any other kind
 # would be saved to the analyst's home folder by the browser. Media must be cleared by screening.
@@ -103,6 +108,21 @@ PIC_TEXT = {
     "not_verified": "Kept copy not in the signed list with its recorded hash: not shown",
     "unsigned": "The run's signed list does not verify: no picture is shown",
 }
+
+
+# Task 4O.1: the rows that say how a file was screened, and the scores behind the verdict.
+_SCREEN_SQL = (
+    "SELECT sha256, artifact_type, source_tool, tool_version, score, threshold, label, "
+    "sensitive_flag, text, message FROM findings WHERE sha256 IS NOT NULL AND "
+    "(substr(artifact_type, 1, 7) = 'screen_' OR artifact_type = 'carved_media_removed') "
+    "ORDER BY rowid"
+)
+SCREEN_NOTE = (
+    "Classifier scores: AI-generated, for triage, not evidence. A score at or over its "
+    "threshold flags the file. The thresholds are provisional until they are measured (task "
+    "4B.16), so a cleared file is only \u201cnot flagged by these models at these "
+    "thresholds\u201d."
+)
 
 
 class ReviewError(Exception):
@@ -184,6 +204,55 @@ class _Checker:
 def _src(review: Path, run_dir: Path, rel: str) -> str:
     target = os.path.relpath(run_dir / rel, review)
     return urllib.parse.quote(Path(target).as_posix())
+
+
+def _num(v: Any, places: int) -> str:
+    try:
+        return f"{float(v):.{places}f}"
+    except (TypeError, ValueError):
+        return "unknown"
+
+
+def _screen_line(row: tuple[Any, ...]) -> tuple[str, str]:
+    """(line for the details pane, short reason when the row flags the file, else "")."""
+    _sha, kind, tool, version, score, limit, label, flag, text, message = row
+    over = "at or over the threshold: flagged" if flag else "under the threshold"
+    if kind == "screen_nudity":
+        why = f"nudity detector {_num(score, 2)} \u2265 {_num(limit, 2)}" if flag else ""
+        return (f"Nudity detector ({tool} {version}): score {_num(score, 3)}, threshold "
+                f"{_num(limit, 3)}, {over}.", why)  # fmt: skip
+    if kind == "screen_labels":
+        why = f"label {label} {_num(score, 4)} \u2265 {_num(limit, 4)}" if flag else ""
+        line = (f"Zero-shot labels ({tool} {version}): highest is {label} at {_num(score, 4)}, "
+                f"threshold {_num(limit, 4)}, {over}.")  # fmt: skip
+        return line + (f" Every label: {text}." if text else ""), why
+    if kind == "screen_detections":
+        return f"Nudity detector regions: {text}.", ""
+    return str(message or kind) + (f" ({text})" if text else ""), ""
+
+
+def screening(con: sqlite3.Connection) -> dict[str, dict[str, Any]]:
+    """Task 4O.1: ``{sha256: {"flag", "why", "lines"}}`` from a run's screening rows: whether
+    the models flagged the content, the short reason (which score at or over which threshold)
+    and one line per row with the scores. Every value is made by AIRLOCK's code; no evidence
+    text is in them."""
+    out: dict[str, dict[str, Any]] = {}
+    for row in con.execute(_SCREEN_SQL):
+        s = out.setdefault(str(row[0]), {"flag": None, "why": [], "lines": []})
+        line, why = _screen_line(row)
+        if line not in s["lines"]:
+            s["lines"].append(line)
+        if why and why not in s["why"]:
+            s["why"].append(why)
+        if row[1] in ("screen_nudity", "screen_labels") and row[7] is not None:
+            s["flag"] = max(int(row[7]), s["flag"] or 0)
+    return out
+
+
+def _why(scr: dict[str, Any] | None) -> tuple[str, list[str]]:
+    if not scr:
+        return "", []
+    return "; ".join(scr["why"]), list(scr["lines"])
 
 
 def _cats(r: dict[str, Any], ext: str) -> list[str]:
@@ -273,6 +342,7 @@ def _file_item(
     review: Path,
     runs: list[_Run],
     inodes: dict[tuple[str, str], tuple[int, str]],
+    screened: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
     """One ``files`` row as the page shows it. ``runs``: where its kept copy may be, newest
     first (one run on a run's own page; the runs it comes from on the case page)."""
@@ -306,6 +376,7 @@ def _file_item(
             pic = run.checker.check(kept, r.get("sha256"), r.get("size_bytes"))
             src = _src(review, run.dir, kept) if pic == "shown" else ""
     owner = r.get("owner_account") or r.get("owner_sid") or ""
+    why, lines = _why(screened.get(str(r.get("sha256") or "")))
     return {
         "id": r.get("file_id"),
         "path": r.get("path"),
@@ -338,15 +409,21 @@ def _file_item(
         "where": where,
         "copy": copy,
         "copy_note": copy_note,
+        "why": why,
+        "screening": lines,
     }
 
 
-def _thumb_item(t: dict[str, Any], review: Path, run: _Run, qualify: bool) -> dict[str, Any]:
+def _thumb_item(
+    t: dict[str, Any], review: Path, run: _Run, qualify: bool, screened: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
     d = t["doc"]
     rel = str(d.get("kept_copy") or "")
     pic = run.checker.check(rel, t["sha256"], t["size"]) if rel else "flagged"
     if not rel and "could not be screened" in str(t["message"]):
         pic = "not_screened"
+    scr = screened.get(str(t["sha256"] or ""))
+    why, lines = _why(scr)
     orig = str(d.get("original_name") or "")
     fid = f"{run.dir.name}/{t['finding_id']}" if qualify else t["finding_id"]
     return {
@@ -366,6 +443,9 @@ def _thumb_item(t: dict[str, Any], review: Path, run: _Run, qualify: bool) -> di
         "pic": pic,
         "src": _src(review, run.dir, rel) if pic == "shown" else "",
         "note": PIC_TEXT.get(pic, ""),
+        "flag": scr["flag"] if scr else None,
+        "why": why,
+        "screening": lines,
     }
 
 
@@ -381,6 +461,7 @@ def _page_data(rows: list[tuple[int, int, list[Any]]], signed: bool) -> dict[str
     kept = [r for _rank_, _n, r in rows[:MAX_ROWS]]
     return {
         "open_hint": OPEN_HINT,
+        "screen_note": SCREEN_NOTE,
         "fields": list(FIELDS),
         "rows": kept,
         "total": total,
@@ -404,11 +485,12 @@ def collect(run_dir: Path, review: Path) -> dict[str, Any]:
     rows: list[tuple[int, int, list[Any]]] = []
     try:
         inodes = _inodes(run_dir)
+        screened = screening(con)
         for r in _file_rows(con):
-            item = _file_item(r, review, [run], inodes)
+            item = _file_item(r, review, [run], inodes, screened)
             rows.append((_rank(item["cats"]), len(rows), [item[f] for f in FIELDS]))
         for t in _thumb_rows(con):
-            item = _thumb_item(t, review, run, qualify=False)
+            item = _thumb_item(t, review, run, qualify=False, screened=screened)
             rows.append((0, len(rows), [item.get(f) for f in FIELDS]))
         texts = _texts(con)
     finally:
@@ -429,6 +511,7 @@ def collect_case(case_dir: Path, review: Path, db: Path) -> dict[str, Any]:
         lay = con.execute("SELECT run_id, steps FROM layers WHERE layer ORDER BY rowid").fetchall()
         order = [name for name, _steps in lay]
         runs = {name: _Run(case_dir / name) for name in order}
+        screened = _case_screening(runs)
         for r in _file_rows(con):
             ids = str(r.get("finding_ids") or "").split()
             mine = {i.split("/", 1)[0] for i in ids}
@@ -436,7 +519,7 @@ def collect_case(case_dir: Path, review: Path, db: Path) -> dict[str, Any]:
             r["runs"] = " ".join(names)
             own = [runs[n] for n in reversed(names)] or [runs[order[-1]]]
             listed = next((x for x in reversed(own) if x.has_index), None)
-            item = _file_item(r, review, own, listed.inodes if listed else {})
+            item = _file_item(r, review, own, listed.inodes if listed else {}, screened)
             rows.append((_rank(item["cats"]), len(rows), [item[f] for f in FIELDS]))
         texts = _texts(con)
     finally:
@@ -448,7 +531,7 @@ def collect_case(case_dir: Path, review: Path, db: Path) -> dict[str, Any]:
         tcon = _connect(run.dir / SQLITE_NAME)
         try:
             for t in _thumb_rows(tcon):
-                item = _thumb_item(t, review, run, qualify=True)
+                item = _thumb_item(t, review, run, qualify=True, screened=screened)
                 rows.append((0, len(rows), [item.get(f) for f in FIELDS]))
         finally:
             tcon.close()
@@ -456,6 +539,26 @@ def collect_case(case_dir: Path, review: Path, db: Path) -> dict[str, Any]:
     data["runs"] = order
     data["_texts"] = texts
     return data
+
+
+def _case_screening(runs: dict[str, _Run]) -> dict[str, dict[str, Any]]:
+    """The screening rows of every run laid into the case (the combined database holds no
+    findings), newest run's lines first for each picture."""
+    out: dict[str, dict[str, Any]] = {}
+    for run in reversed(list(runs.values())):
+        if not (run.dir / SQLITE_NAME).is_file():
+            continue
+        con = _connect(run.dir / SQLITE_NAME)
+        try:
+            for sha, s in screening(con).items():
+                have = out.setdefault(sha, {"flag": None, "why": [], "lines": []})
+                have["lines"] += [x for x in s["lines"] if x not in have["lines"]]
+                have["why"] += [x for x in s["why"] if x not in have["why"]]
+                if s["flag"] is not None:
+                    have["flag"] = max(s["flag"], have["flag"] or 0)
+        finally:
+            con.close()
+    return out
 
 
 def split(data: dict[str, Any]) -> list[list[list[Any]]]:
@@ -601,7 +704,8 @@ text-align:left;vertical-align:top}tr.row{cursor:pointer}tr.row:hover{background
 .sel{outline:2px solid var(--accent)}.hit{border-bottom:1px solid var(--line);padding:6px 0;
 cursor:pointer}.hit:hover{background:#0000000d}.hit .pas{white-space:pre-wrap;word-break:break-word}
 mark{background:#f2d675;color:#1d1d1b}dl{margin:0}dt{font-weight:600;margin-top:8px}
-dd{margin:0;word-break:break-all}.ai{border-left:3px solid var(--accent);padding-left:6px}
+dd{margin:0;word-break:break-all}.ai{border-left:3px solid var(--accent);padding-left:6px;
+word-break:normal;overflow-wrap:anywhere}
 </style></head><body>
 <nav><h3>Categories</h3><div id="cats"></div><p class="muted" id="about"></p></nav>
 <main><div class="bar" id="tbar" hidden><input type="search" id="tq"
@@ -693,8 +797,8 @@ function line(r){const tr=el("tr",null,"row");for(const v of [g(r,"name"),g(r,"p
 function tile(r){const d=el("div",null,"tile");
  if(g(r,"pic")==="shown"&&g(r,"src")){const i=el("img");i.loading="lazy";i.decoding="async";
  i.alt="";i.src=g(r,"src");d.append(i);}
- else{const p=el("div",null,"ph");p.textContent=(g(r,"note")||"Not shown")+(g(r,"labels")?
- ` (${g(r,"labels")})`:"");d.append(p);}
+ else{const p=el("div",null,"ph"),why=g(r,"why")||g(r,"labels");
+ p.textContent=(g(r,"note")||"Not shown")+(why?` (${why})`:"");d.append(p);}
  d.append(el("div",g(r,"name")||g(r,"path"),"cap"));d.onclick=()=>detail(r,d);return d;}
 let last=null;
 function detail(r,node){if(last)last.classList.remove("sel");node.classList.add("sel");last=node;
@@ -707,7 +811,12 @@ function detail(r,node){if(last)last.classList.remove("sel");node.classList.add(
  add("Metadata changed",g(r,"changed"));
  add("Owner account",g(r,"owner"));add("Owner SID",g(r,"owner_sid"));add("SHA-256",g(r,"sha256"));
  add("MD5",g(r,"md5"));add("Hash-set result",g(r,"hash_result"));add("Hash sets",g(r,"hash_sets"));
- add("Screening",g(r,"flag")===1?`flagged (${g(r,"labels")||""})`:g(r,"flag")===0?"cleared":"");
+ add("Screening",g(r,"flag")===1?`flagged (${g(r,"why")||g(r,"labels")||""})`:
+ g(r,"flag")===0?"cleared":"");
+ const sc=g(r,"screening")||[];
+ if(sc.length){dl.append(el("dt","Screening scores (AI-generated, triage, not evidence)"));
+ const dd=el("dd",null,"ai");for(const line of sc)dd.append(el("div",line));
+ dd.append(el("div",D.screen_note,"muted"));dl.append(dd);}
  add("Picture",g(r,"note"));
  if(g(r,"ai")){dl.append(el("dt","AI-generated description (triage, not evidence)"));
  const dd=el("dd",g(r,"ai"),"ai");dl.append(dd);add("Model SHA-256",g(r,"ai_model"));

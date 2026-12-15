@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import time
@@ -377,3 +378,27 @@ def test_flagged_prompt_forbids_age_and_detail() -> None:
     assert "at most two short, clinical sentences at category level" in text
     assert "Never state or guess anyone's age" in text
     assert "DECLINED" in text
+
+
+class _TooLong:
+    """A model server that refuses every text as longer than its context."""
+
+    def chat(self, *_a, **_kw) -> llm.Reply:
+        raise llm.LlmError("model server answered 400: exceeds the available context size")
+
+
+def test_a_text_the_model_refuses_is_that_files_error_not_the_steps(tmp_path: Path) -> None:
+    """Task 4O.2: on 2026-12-14 one transcript longer than the model's context failed a whole
+    video step, and the step's rows were dropped. Every text summary (document, transcript of
+    an audio file or a video) goes through ``text_or_error``."""
+    del tmp_path
+    info = llm.ModelInfo("M", "/m", "0" * 64, "", "tier2", "vulkan")
+    d = describe.Describer(_TooLong(), info=info, ai_config=cfgmod.load_ai_config())
+    res = d.text_or_error("words " * 10, "/a.mp4", "1" * 64, kind="audio_summary",
+                          prompt_id="summarize_transcript", data_kind="transcript")  # fmt: skip
+    assert res.status == "error" and "context size" in res.detail and res.kind == "audio_summary"
+    pylib = Path(describe.__file__).resolve().parents[1]
+    for rel in ("forensic_analyze/modules/video.py", "forensic_analyze/modules/audio.py",
+                "airlock_ai/audio.py", "airlock_ai/documents.py"):  # fmt: skip
+        text = (pylib / rel).read_text(encoding="utf-8")
+        assert ".text_or_error(" in text and not re.search(r"\b(d|describer)\.text\(", text), rel

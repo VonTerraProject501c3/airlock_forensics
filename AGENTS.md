@@ -12,7 +12,7 @@ LLM-drafted report. Licence: Apache-2.0.
 
 | File | What it is |
 |---|---|
-| `docs/build-plan.md` | The plan: 322 tasks by milestone, each with a Status cell and note lines. Part 2 has the working rules (2.1), definition of done (2.2), hard rules (2.3), style (2.4), open decisions (2.6) and tasks that need a person (2.7). Part 4 is the original 2026-11-10 decision seed; it is frozen. |
+| `docs/build-plan.md` | The plan: 335 tasks by milestone, each with a Status cell and note lines. Part 2 has the working rules (2.1), definition of done (2.2), hard rules (2.3), style (2.4), open decisions (2.6) and tasks that need a person (2.7). Part 4 is the original 2026-11-10 decision seed; it is frozen. |
 | `docs/dev/contract.md` | **Binding** cross-package contract: repo layout, on-image paths and env overrides, drive layout, session log, `pins.yml` format, manifest and profiles, Python rules, module API, run folder, tests, lint, wording. Code must match it. To change an interface, change the contract first, in the same commit, with a decision-log row saying why. |
 | `docs/decision-log.md` | The live decision log (seeded from plan Part 4). Add new rows at the end of the table, in the same commit as any design change or new dependency. |
 | `docs/known-limitations.md` | Accepted gaps. A defect counts as accepted only if it is recorded here or in the decision log. |

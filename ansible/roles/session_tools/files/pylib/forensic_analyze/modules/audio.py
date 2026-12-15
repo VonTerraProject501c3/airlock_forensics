@@ -115,7 +115,7 @@ class AudioModule(media.MediaModule):
         if tr is None or not tr.text:
             return []
         return [
-            d.text(
+            d.text_or_error(
                 tr.text,
                 str(media.need_path(item)),
                 item.sha256,

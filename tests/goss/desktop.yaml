@@ -265,6 +265,13 @@ command:
       - "/^\\['airlock-start-here.desktop', 'airlock-session-start.desktop'/"
       - "!/Nautilus/"
       - /org/gnome/shell/favorite-apps
+  'viewer never asks to be the default browser':
+    title: '4O.3: GNOME Web, the viewer, does not ask to become the default browser, and the key is locked'
+    exec: sh -c 'dconf read /org/gnome/epiphany/ask-for-default; dconf list-locks /org/gnome/epiphany/'
+    exit-status: 0
+    stdout:
+      - '/^false$/'
+      - /org/gnome/epiphany/ask-for-default
   'indexer indexes nothing':
     title: '5.2: tracker miner settings index nothing and watch nothing'
     exec: >-

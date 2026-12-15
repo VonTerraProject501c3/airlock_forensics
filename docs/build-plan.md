@@ -8,7 +8,7 @@ How this document is organised:
 
 - Part 1: what is being built and why.
 - Part 2: rules for the builder, human or AI agent. Read this before writing anything.
-- Part 3: the task list, 322 tasks in milestone order, each naming the files it touches.
+- Part 3: the task list, 335 tasks in milestone order, each naming the files it touches.
 - Part 4: decision log, rejected alternatives, and surviving risks.
 
 Status key for task tables: todo / doing / done / blocked / needs-human
@@ -384,6 +384,7 @@ Left for v0.2: hash sets (4A), local AI (4B), the remaining wizard modules, the 
 | 4L | A document is kept only when the pictures inside it clear, a transcript or a whole-video description is not made twice for the same file, and every document's and transcript's text can be searched from the review page. |
 | 4M | A full content run finishes its picture and video steps: one failed screening call no longer fails the step, files over 1 GiB are copied in memory-only mode, and a whole-video description cannot take the machine's memory. |
 | 4N | The build fails on an unreviewed udev rule or enabled service, the file list reads FAT and exFAT, a BitLocker volume made by Windows is opened at a usable speed, the help chat answers from a tool catalogue with a measured pass mark, and an iPhone backup and an Android archive are read into findings. |
+| 4O | Every screening verdict shows its scores, the analyst can view any flagged file and mark a verdict wrong or missed with each action in a signed case log, and the case shows how far its screening can be trusted, from the analyst's marks and a benchmark. |
 | 5 | Desktop and service controls pass, and CI runs lint, build, and test on every change. |
 | 6 | A tagged release publishes a signed image, checksums, SBOM, and the licence record. |
 | 7 | The hardware matrix and outside review are recorded, and v1.0 is tagged. |
@@ -1085,6 +1086,30 @@ Added 2026-12-12 after maintainer approval, from the analysis of 2026-12-11 and 
 4N.16, 4N.25: blocked: wait on open decision 2.6.15.
 4N.21: blocked: waits on open decision 2.6.16.
 4N.26: needs-human: the three drafts are written (kept outside the repository, 2026-12-13); the maintainers review them, check each against the project's current version and file them or not.
+
+## Milestone 4O: Screening the analyst can check, correct and measure (v0.2)
+
+Added 2026-12-14 from the maintainer's review of a finished run on the test laptop: a flagged picture said only "not shown", cleared pictures included ones screening should have flagged, nothing measured how far to trust the verdicts, and the analyst had no recorded way to look at a flagged file or correct a verdict. Decisions of the same day (decision log): flagged copies are kept on OUTPUT, and any session may view a flagged file after the warning, each view recorded. Tasks are in working order: what the run already recorded is shown first (4O.1 to 4O.3), then the copies and the window that records the analyst's actions (4O.4 to 4O.7), then the measures (4O.8 to 4O.10), then the rest of the review (4O.11 to 4O.13).
+
+| # | Task | Touches | Status |
+|---|---|---|---|
+| 4O.1 | Every picture and thumbnail on the review page says why it was flagged or cleared: the score at or over its threshold on its tile, and each screening row's model, score and threshold in the details pane, labelled AI-generated | forensic_analyze/review.py, tests/unit | done |
+| 4O.2 | A model error on a text summary (a transcript or a document longer than the model's context, a server that stopped) is that file's error row, never the step's failure | airlock_ai/describe.py, airlock_ai/audio.py, airlock_ai/documents.py, forensic_analyze/modules/{audio,video}.py, tests/unit | done |
+| 4O.3 | GNOME Web, the viewer, never asks to become the default browser | ansible/roles/session_tools, tests/goss, tests/unit | doing |
+| 4O.4 | A text longer than the model's context is summarised in parts, then the parts together, and its row says so | airlock_ai/describe.py, tests/unit | todo |
+| 4O.5 | Flagged copies are kept on OUTPUT: in the run folder, in the signed list, linked from no page; only the review window shows one | forensic_analyze/media.py, forensic_analyze/modules/, docs/dev/contract.md, docs/workflows/media-screening.md | todo |
+| 4O.6 | A review window over a run or a case: files by category with each file's screening scores; a flagged file is shown after the warning, in any session; the analyst marks a verdict correct, wrong or missed, and adds notes. The findings are never changed: the analyst's calls are kept beside them | airlock_ai/ or forensic_analyze/, docs/dev/contract.md, tests/unit, tests/functional | todo |
+| 4O.7 | The case activity log: every analyst action on a case (a file opened or viewed, a mark, a note, a threshold change, an export, a request for more descriptions, an escalation) is one line of an append-only, hash-chained, signed log per case, shown on the case page and in the report | forensic_analyze/, evidence_report/, docs/dev/contract.md | todo |
+| 4O.8 | Measures from the analyst's marks: per case, how many flags were confirmed or wrong and how many misses were found; for each miss, which threshold would have flagged it, and how many more files that threshold flags, from the recorded scores without screening again | forensic_analyze/, tests/unit | todo |
+| 4O.9 | A case's thresholds can be changed: verdicts are worked out again from the recorded scores, the change is a logged action, and the run's own rows stay as they were | forensic_analyze/, airlock_ai/config.py, tests/unit | todo |
+| 4O.10 | The classifier benchmark (task 4B.16's method) runs from the menu on a labelled folder the examiner supplies, giving catch and false-flag rates per threshold; results stay on OUTPUT, never in the repository | validation/classifiers/, ansible/roles/session_tools, docs/guide | todo |
+| 4O.11 | Small pictures (thumbnails) measured apart in the benchmark; if they are missed more often, they are screened at their own thresholds or scaled first | airlock_ai/screen.py, validation/classifiers/ | todo |
+| 4O.12 | The report's screening tables link to the matching lists of the review page, and each review page says at its top whose files it shows and where the rest are | evidence_report/render.py, forensic_analyze/review.py | todo |
+| 4O.13 | Pictures from thumbnail caches are described like other pictures: a flagged one with the clinical prompt, cleared ones by the fixed sample and on request | forensic_analyze/modules/images.py, forensic_analyze/describemore.py | todo |
+
+4O.1: done: tiles show the reason, the details pane every screening row with model, score and threshold (thumbnails included; before, a flagged thumbnail had no reason at all), verified by tests/unit/test_review_page.py (test_every_picture_says_why_it_was_flagged_or_cleared).
+4O.2: done: `Describer.text_or_error` used by every text summary (documents, audio, the video step's transcripts), verified by tests/unit/test_describe.py (test_a_text_the_model_refuses_is_that_files_error_not_the_steps). The summary of such a text is still missing until 4O.4.
+4O.3: doing: dconf key `org.gnome.epiphany ask-for-default=false`, locked (the key is in noble's epiphany-browser-data 46.5 schema), verified by tests/unit/test_harden_desktop.py (compiled and read back); left: the goss check "viewer never asks to be the default browser" on a built image.
 
 ## Milestone 5: Desktop and service hardening, CI (v0.3)
 

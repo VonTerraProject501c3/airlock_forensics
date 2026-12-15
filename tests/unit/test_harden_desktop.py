@@ -44,6 +44,7 @@ EXPECTED = {
     "/org/freedesktop/tracker/miner/files/index-recursive-directories": "@as []",
     "/org/freedesktop/tracker/miner/files/enable-monitors": "false",
     "/org/freedesktop/tracker/miner/files/crawling-interval": "-2",
+    "/org/gnome/epiphany/ask-for-default": "false",  # task 4O.3
 }
 
 
